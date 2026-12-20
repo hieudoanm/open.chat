@@ -76,7 +76,7 @@ jobs:
 
   landing-deploy:
     name: Landing - Deploy
-    needs: [rust, landing-build]
+    needs: landing-build
     if: github.ref == 'refs/heads/master' && github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
