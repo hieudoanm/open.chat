@@ -1,0 +1,21 @@
+[package]
+name = "openchat-desktop"
+version = "0.1.0"
+description = "OpenChat desktop application shell"
+authors = ["hieudoanm <hieu.doan.professional@gmail.com>"]
+license = "MIT"
+repository = "https://github.com/hieudoanm/open.chat"
+edition = "2024"
+rust-version = "1.90"
+
+[lib]
+name = "openchat_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "=2.7.6", features = [] }
+
+[dependencies]
+tauri = { version = "=2.12.7", features = [] }
+
+[workspace]

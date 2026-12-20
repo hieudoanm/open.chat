@@ -14,8 +14,11 @@ trademarks.
 - `packages/app` (`@open-chat/app`) — the richer self-hostable product
   frontend: channels, direct messages, threads, reactions, pins, saved items,
   workspace search, import/export, responsive navigation and light/dark themes.
-  It is currently local-first and persists workspace state in browser
+  It is currently local-first and persists workspace state in browser/webview
   `localStorage` so it can be evaluated as a static export.
+- `packages/app/src-tauri` — Tauri desktop/mobile shell for the product
+  frontend. It uses the Next.js dev server in development and embeds the static
+  `out/` export in production bundles.
 - `packages/landing` (`@open-chat/landing`) — lightweight static demo and
   GitHub Pages site (`basePath: "/open.chat"` in production).
 
@@ -29,6 +32,8 @@ pnpm typecheck
 pnpm lint
 pnpm test
 pnpm format
+pnpm dev:desktop     # Tauri shell + Next.js dev server
+pnpm build:desktop   # static export + native desktop bundle
 
 cargo fmt --all
 cargo test --workspace
@@ -41,6 +46,8 @@ Useful package-scoped commands:
 ```bash
 pnpm --filter @open-chat/app dev       # product frontend on :3300
 pnpm --filter @open-chat/app build     # static export to packages/app/out
+pnpm --filter @open-chat/app dev:desktop
+pnpm --filter @open-chat/app build:desktop
 pnpm --filter @open-chat/landing dev   # landing/demo on :3000
 ```
 
@@ -67,6 +74,42 @@ pnpm --filter @open-chat/app build
 Then serve `packages/app/out` with any static web server. Workspace data lives
 in each browser's local storage and can be exported or restored as JSON from
 workspace settings.
+
+### Container / Kubernetes
+
+A multi-stage `Dockerfile` bundles the `chat` binary with the `packages/app`
+static export into one image:
+
+```bash
+docker build -t open-chat:local .
+docker compose up -d --build   # or: docker run -p 8080:8080 -v open-chat-data:/data open-chat:local
+```
+
+The API, WebSocket signaling and frontend are served together on `:8080`;
+SQLite data persists on the `/data` volume. Kubernetes manifests live in
+`deploy/k8s/` (`kubectl apply -k deploy/k8s`). See `docs/11-deployment.md`.
+
+## Desktop and mobile applications
+
+The Tauri shell uses the same local-first frontend:
+
+```bash
+pnpm install
+pnpm dev:desktop
+```
+
+`pnpm dev:desktop` starts the Next.js development server on `:3300` and opens
+the native window. `pnpm build:desktop` first creates `packages/app/out` and
+then compiles/bundles the desktop application under
+`packages/app/src-tauri/target/release`. The Rust crate in `src-tauri` is an
+independent Cargo workspace so backend `cargo * --workspace` commands do not
+build the desktop dependency tree.
+
+Generated Android and iOS projects live under `packages/app/src-tauri/gen`.
+`.github/workflows/release.yaml` builds macOS, Linux, Windows, Android and iOS
+packages and uploads them to a GitHub release when manually dispatched or when
+an `app-v<version>` tag is pushed. See `docs/11-deployment.md` for the release
+and signing-secret model.
 
 ## Validation
 

@@ -20,7 +20,9 @@
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
     "format": "turbo run format",
-    "prepare": "husky || true"
+    "prepare": "husky || true",
+    "dev:desktop": "pnpm --filter @open-chat/app dev:desktop",
+    "build:desktop": "pnpm --filter @open-chat/app build:desktop"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",

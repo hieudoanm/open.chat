@@ -9,6 +9,7 @@
 | Styling  | Tailwind CSS 4.3.5 + daisyUI 5.8.3        |
 | Icons    | react-icons 5.7.0 (Phosphor `pi` set)     |
 | Fonts    | Inter via `next/font/google`              |
+| Native   | Tauri 2.12 (`packages/app/src-tauri`)     |
 
 ## Build / workspace
 

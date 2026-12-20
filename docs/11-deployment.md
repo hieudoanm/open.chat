@@ -25,34 +25,76 @@ fully static HTML/CSS/JS. Production `basePath`/`assetPrefix` are
 
 ## Release model
 
-Rolling deploy on every `master` push — no version tags, no release assets.
-The GitHub Pages site is currently the only published artifact.
+The landing site is a rolling deploy on every `master` push. Native application
+releases are built by `.github/workflows/release.yaml`, either manually with
+**Run workflow** or by pushing a tag named `app-v<version>`. The tag must match
+`packages/app/src-tauri/tauri.conf.json`; for version `0.1.0` the tag is
+`app-v0.1.0`.
 
-## Desktop application
+The release workflow builds:
 
-The product frontend also has a Tauri desktop shell in
-`packages/app/src-tauri`. Local development uses:
+- macOS Apple Silicon and Intel bundles
+- Linux x64 bundles
+- Windows x64 installers
+- Android universal APK and AAB artifacts
+- an iOS device IPA
+
+All bundles are uploaded both as workflow artifacts and to the GitHub release
+named `OpenChat v<version>`.
+
+## Desktop and mobile applications
+
+The product frontend also has a Tauri shell in `packages/app/src-tauri`. Local
+desktop development uses:
 
 ```bash
 pnpm dev:desktop
 ```
 
-A native bundle is produced locally with:
+A native desktop bundle is produced locally with:
 
 ```bash
 pnpm build:desktop
 ```
 
 The command runs the static Next.js export first, then compiles and bundles
-under `packages/app/src-tauri/target/release`. Desktop release automation is
-not yet part of CI.
+under `packages/app/src-tauri/target/release`.
 
-Mobile targets are scaffolded via `pnpm --filter @open-chat/app tauri ios
-init` and `tauri android init`, which generate `src-tauri/gen/apple`
-(Xcode project + Podfile) and `src-tauri/gen/android` (Gradle project).
-Building them requires the platform toolchains: Xcode + a signing team for
-iOS (`APPLE_DEVELOPMENT_TEAM` or `bundle.iOS.developmentTeam`), and the
-Android SDK with NDK 29.0.13846066 + platform android-36 for Android.
+The generated mobile projects are committed at `src-tauri/gen/apple` (Xcode
+project + Podfile) and `src-tauri/gen/android` (Gradle project). Building them
+locally requires the platform toolchains: Xcode and the `aarch64-apple-ios`
+Rust target for iOS, plus the Android SDK, Android platform `android-37.0`,
+build-tools `37.0.0`, NDK r29 and the four Android Rust targets for Android.
+
+## Native signing secrets
+
+The workflow is intentionally usable before signing credentials are configured.
+Without secrets it still verifies every platform, but macOS uses ad-hoc signing,
+Windows installers are unsigned, Android APKs/AABs are unsigned, and the iOS
+IPA is unsigned. Linux packages do not use an equivalent platform signing
+scheme. Unsigned mobile packages are not directly installable on consumer
+devices; they primarily prove the build and can be resigned later.
+
+For production-signable mobile artifacts and trusted desktop installers,
+configure these repository secrets:
+
+- macOS signing: `APPLE_CERTIFICATE` (base64 `.p12`) and
+  `APPLE_CERTIFICATE_PASSWORD`
+- Optional macOS notarization: `APPLE_ID`, `APPLE_PASSWORD` (app-specific
+  password) and `APPLE_TEAM_ID` — set all three or none
+- Android signing: `ANDROID_KEY_BASE64` (base64 keystore), `ANDROID_KEY_ALIAS`
+  and `ANDROID_KEY_PASSWORD` — set all three or none
+- Preferred iOS automatic signing: `APPLE_API_ISSUER`, `APPLE_API_KEY_ID`,
+  `APPLE_API_PRIVATE_KEY` (the raw multiline `.p8` contents) and
+  `APPLE_DEVELOPMENT_TEAM` — set all four or none
+- Alternative iOS manual signing: `IOS_CERTIFICATE` (base64 `.p12`),
+  `IOS_CERTIFICATE_PASSWORD` and `IOS_MOBILE_PROVISION` (base64 provisioning
+  profile) — set all three or none, and do not combine them with the automatic
+  iOS secrets
+
+Windows code signing is not configured yet. macOS notarization currently uses
+the Apple ID flow; App Store Connect API notarization for macOS can be added
+later if needed.
 
 ## Self-hosted container
 

@@ -12,7 +12,10 @@ open.chat/
 │   └── chat/                      # thin `chat` executable
 ├── package.json / pnpm-workspace.yaml / turbo.json   # JS workspace root
 ├── packages/
-│   └── landing/                  # @open-chat/landing — the whole app
+│   ├── app/                      # @open-chat/app — richer product frontend
+│   │   ├── src/                  # workspace UI, domain helpers and tests
+│   │   └── src-tauri/            # Tauri native shell (independent Cargo workspace)
+│   └── landing/                  # @open-chat/landing — lightweight demo site
 │       ├── src/app/              # routes, layout, globals.css, sitemap
 │       ├── src/components/chat/  # ChatApp, Sidebar, MessageList, Composer, Avatar
 │       ├── src/data/workspace.ts # seed workspace + lookup helpers
@@ -21,8 +24,22 @@ open.chat/
 │       └── e2e/screenshots.mjs   # Playwright smoke capture
 ├── assets/                       # canonical branding SVG/PNG + sync scripts
 ├── docs/                         # this specification
-└── .github/workflows/ci.yaml     # CI: Rust quality + Pages deploy
+└── .github/workflows/            # CI/Pages + native release automation
 ```
+
+## Native shell
+
+`packages/app/src-tauri` is a minimal Tauri v2 shell. Development loads
+`http://localhost:3300` from the Next.js dev server; production embeds the
+static `packages/app/out/` export. The crate is deliberately independent from
+the backend Cargo workspace so routine backend checks do not compile the large
+WebView dependency graph. Its restrictive CSP allows local application assets
+and Tauri IPC only.
+
+The generated Android Gradle project and Apple Xcode project are committed in
+`src-tauri/gen/android` and `src-tauri/gen/apple`. `.github/workflows/release.yaml`
+builds them alongside the macOS, Linux and Windows desktop bundles and uploads
+the artifacts to GitHub Releases.
 
 ## Backend architecture
 

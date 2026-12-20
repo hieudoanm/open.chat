@@ -1,0 +1,421 @@
+name: Release OpenChat
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "app-v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-version:
+    name: Validate release version
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Resolve and validate release tag
+        id: version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./packages/app/src-tauri/tauri.conf.json').version")"
+          tag="app-v${version}"
+          if [[ "${EVENT_NAME}" == "push" && "${GITHUB_REF_NAME}" != "${tag}" ]]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match tauri.conf.json version ${version}; expected ${tag}." >&2
+            exit 1
+          fi
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+
+  desktop:
+    name: Desktop - ${{ matrix.name }}
+    needs: release-version
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS Apple Silicon
+            os: macos-latest
+            rust_target: aarch64-apple-darwin
+            args: --target aarch64-apple-darwin
+          - name: macOS Intel
+            os: macos-latest
+            rust_target: x86_64-apple-darwin
+            args: --target x86_64-apple-darwin
+          - name: Linux x64
+            os: ubuntu-22.04
+            rust_target: ""
+            args: ""
+          - name: Windows x64
+            os: windows-latest
+            rust_target: ""
+            args: ""
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.30.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+
+      - name: Cache Rust artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+          workspaces: packages/app/src-tauri -> target
+
+      - name: Install Linux system dependencies
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl wget file libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libxdo-dev patchelf xdg-utils
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Configure macOS signing
+        if: matrix.os == 'macos-latest'
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_ID_VALUE: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD_VALUE: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID_VALUE: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${APPLE_CERTIFICATE:-}" ]]; then
+            echo "APPLE_SIGNING_IDENTITY=-" >> "${GITHUB_ENV}"
+            echo "APPLE_CERTIFICATE is not configured; using ad-hoc macOS signing."
+            exit 0
+          fi
+          if [[ -z "${APPLE_CERTIFICATE_PASSWORD:-}" ]]; then
+            echo "APPLE_CERTIFICATE_PASSWORD is required when APPLE_CERTIFICATE is configured." >&2
+            exit 1
+          fi
+
+          keychain_password="$(openssl rand -hex 32)"
+          printf '%s' "${APPLE_CERTIFICATE}" | base64 -D > certificate.p12
+          security create-keychain -p "${keychain_password}" build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p "${keychain_password}" build.keychain
+          security set-keychain-settings -t 3600 -u build.keychain
+          security import certificate.p12 -k build.keychain -P "${APPLE_CERTIFICATE_PASSWORD}" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "${keychain_password}" build.keychain
+          identity="$(security find-identity -v -p codesigning build.keychain | sed -n 's/.*"\(.*\)"/\1/p' | head -n 1)"
+          if [[ -z "${identity}" ]]; then
+            echo "No macOS code-signing identity found in the imported certificate." >&2
+            exit 1
+          fi
+          echo "APPLE_SIGNING_IDENTITY=${identity}" >> "${GITHUB_ENV}"
+
+          notarization_configured=0
+          for value in "${APPLE_ID_VALUE:-}" "${APPLE_PASSWORD_VALUE:-}" "${APPLE_TEAM_ID_VALUE:-}"; do
+            if [[ -n "${value}" ]]; then
+              notarization_configured=$((notarization_configured + 1))
+            fi
+          done
+          if [[ "${notarization_configured}" -ne 0 && "${notarization_configured}" -ne 3 ]]; then
+            echo "APPLE_ID, APPLE_PASSWORD and APPLE_TEAM_ID must either all be set or all be empty for macOS notarization." >&2
+            exit 1
+          fi
+          if [[ "${notarization_configured}" -eq 3 ]]; then
+            {
+              echo "APPLE_ID=${APPLE_ID_VALUE}"
+              echo "APPLE_PASSWORD=${APPLE_PASSWORD_VALUE}"
+              echo "APPLE_TEAM_ID=${APPLE_TEAM_ID_VALUE}"
+            } >> "${GITHUB_ENV}"
+          fi
+
+      - name: Build and upload desktop release assets
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: packages/app
+          tagName: ${{ needs.release-version.outputs.tag }}
+          releaseName: OpenChat v__VERSION__
+          releaseBody: See the assets below for desktop and mobile downloads.
+          generateReleaseNotes: true
+          releaseDraft: false
+          prerelease: false
+          args: ${{ matrix.args }}
+          retryAttempts: 1
+          uploadUpdaterJson: false
+          uploadUpdaterSignatures: false
+          uploadWorkflowArtifacts: true
+          releaseAssetNamePattern: "[name]-[version]-[platform]-[arch][setup][ext]"
+
+  android:
+    name: Android
+    needs: release-version
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.30.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+      - name: Cache Rust artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+          workspaces: packages/app/src-tauri -> target
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          java-version: "21"
+          distribution: temurin
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Set up Android NDK
+        id: setup-ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r29
+          link-to-sdk: true
+
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          sdkmanager_bin="$(command -v sdkmanager || true)"
+          if [[ -z "${sdkmanager_bin}" ]]; then
+            sdkmanager_bin="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          yes | "${sdkmanager_bin}" --licenses >/dev/null || true
+          "${sdkmanager_bin}" "platforms;android-37.0" "build-tools;37.0.0"
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Configure Android signing
+        working-directory: packages/app/src-tauri/gen/android
+        env:
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_BASE64: ${{ secrets.ANDROID_KEY_BASE64 }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          configured=0
+          for value in "${ANDROID_KEY_ALIAS:-}" "${ANDROID_KEY_BASE64:-}" "${ANDROID_KEY_PASSWORD:-}"; do
+            if [[ -n "${value}" ]]; then
+              configured=$((configured + 1))
+            fi
+          done
+
+          if [[ "${configured}" -eq 0 ]]; then
+            echo "Android signing secrets are not configured; release APKs and AABs will be unsigned."
+            exit 0
+          fi
+          if [[ "${configured}" -ne 3 ]]; then
+            echo "ANDROID_KEY_ALIAS, ANDROID_KEY_BASE64 and ANDROID_KEY_PASSWORD must either all be set or all be empty." >&2
+            exit 1
+          fi
+
+          keystore="${RUNNER_TEMP}/openchat-upload-keystore.jks"
+          printf '%s' "${ANDROID_KEY_BASE64}" | base64 -d > "${keystore}"
+          {
+            echo "keyAlias=${ANDROID_KEY_ALIAS}"
+            echo "password=${ANDROID_KEY_PASSWORD}"
+            echo "storeFile=${keystore}"
+          } > keystore.properties
+
+      - name: Build and upload Android release assets
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+        with:
+          projectPath: packages/app
+          tagName: ${{ needs.release-version.outputs.tag }}
+          releaseName: OpenChat v__VERSION__
+          releaseBody: See the assets below for desktop and mobile downloads.
+          generateReleaseNotes: true
+          releaseDraft: false
+          prerelease: false
+          mobile: android
+          args: --ci --apk --aab
+          retryAttempts: 1
+          uploadUpdaterJson: false
+          uploadUpdaterSignatures: false
+          uploadWorkflowArtifacts: true
+          releaseAssetNamePattern: "[name]-[version]-[platform]-[arch][setup][ext]"
+
+  ios:
+    name: iOS
+    needs: release-version
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.30.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Cache Rust artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+          workspaces: packages/app/src-tauri -> target
+
+      - name: Install iOS build tools
+        run: |
+          set -euo pipefail
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          if ! command -v idevicesyslog >/dev/null 2>&1; then
+            brew install libimobiledevice
+          fi
+          if ! command -v pod >/dev/null 2>&1; then
+            brew install cocoapods
+          fi
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Configure iOS signing
+        id: ios-signing
+        env:
+          APPLE_API_ISSUER_VALUE: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY_ID_VALUE: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_PRIVATE_KEY_VALUE: ${{ secrets.APPLE_API_PRIVATE_KEY }}
+          APPLE_DEVELOPMENT_TEAM_VALUE: ${{ secrets.APPLE_DEVELOPMENT_TEAM }}
+          IOS_CERTIFICATE_VALUE: ${{ secrets.IOS_CERTIFICATE }}
+          IOS_CERTIFICATE_PASSWORD_VALUE: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_MOBILE_PROVISION_VALUE: ${{ secrets.IOS_MOBILE_PROVISION }}
+        run: |
+          set -euo pipefail
+          common_args="--ci --build-number ${GITHUB_RUN_NUMBER}"
+
+          api_configured=0
+          for value in "${APPLE_API_ISSUER_VALUE:-}" "${APPLE_API_KEY_ID_VALUE:-}" "${APPLE_API_PRIVATE_KEY_VALUE:-}" "${APPLE_DEVELOPMENT_TEAM_VALUE:-}"; do
+            if [[ -n "${value}" ]]; then
+              api_configured=$((api_configured + 1))
+            fi
+          done
+
+          manual_configured=0
+          for value in "${IOS_CERTIFICATE_VALUE:-}" "${IOS_CERTIFICATE_PASSWORD_VALUE:-}" "${IOS_MOBILE_PROVISION_VALUE:-}"; do
+            if [[ -n "${value}" ]]; then
+              manual_configured=$((manual_configured + 1))
+            fi
+          done
+
+          if [[ "${api_configured}" -ne 0 && "${api_configured}" -ne 4 ]]; then
+            echo "APPLE_API_ISSUER, APPLE_API_KEY_ID, APPLE_API_PRIVATE_KEY and APPLE_DEVELOPMENT_TEAM must either all be set or all be empty." >&2
+            exit 1
+          fi
+          if [[ "${manual_configured}" -ne 0 && "${manual_configured}" -ne 3 ]]; then
+            echo "IOS_CERTIFICATE, IOS_CERTIFICATE_PASSWORD and IOS_MOBILE_PROVISION must either all be set or all be empty." >&2
+            exit 1
+          fi
+          if [[ "${api_configured}" -eq 4 && "${manual_configured}" -eq 3 ]]; then
+            echo "Configure either automatic App Store Connect signing or manual iOS signing secrets, not both." >&2
+            exit 1
+          fi
+
+          if [[ "${api_configured}" -eq 4 ]]; then
+            key_path="${RUNNER_TEMP}/AuthKey_${APPLE_API_KEY_ID_VALUE}.p8"
+            printf '%s\n' "${APPLE_API_PRIVATE_KEY_VALUE}" > "${key_path}"
+            {
+              echo "APPLE_API_ISSUER=${APPLE_API_ISSUER_VALUE}"
+              echo "APPLE_API_KEY=${APPLE_API_KEY_ID_VALUE}"
+              echo "APPLE_API_KEY_PATH=${key_path}"
+              echo "API_PRIVATE_KEYS_DIR=${RUNNER_TEMP}"
+              echo "APPLE_DEVELOPMENT_TEAM=${APPLE_DEVELOPMENT_TEAM_VALUE}"
+            } >> "${GITHUB_ENV}"
+            echo "args=${common_args} --export-method release-testing" >> "${GITHUB_OUTPUT}"
+          elif [[ "${manual_configured}" -eq 3 ]]; then
+            {
+              echo "IOS_CERTIFICATE=${IOS_CERTIFICATE_VALUE}"
+              echo "IOS_CERTIFICATE_PASSWORD=${IOS_CERTIFICATE_PASSWORD_VALUE}"
+              echo "IOS_MOBILE_PROVISION=${IOS_MOBILE_PROVISION_VALUE}"
+            } >> "${GITHUB_ENV}"
+            echo "args=${common_args} --export-method release-testing" >> "${GITHUB_OUTPUT}"
+          else
+            echo "iOS signing secrets are not configured; building an unsigned IPA."
+            echo "args=${common_args} --no-sign" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Build and upload iOS release assets
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: packages/app
+          tagName: ${{ needs.release-version.outputs.tag }}
+          releaseName: OpenChat v__VERSION__
+          releaseBody: See the assets below for desktop and mobile downloads.
+          generateReleaseNotes: true
+          releaseDraft: false
+          prerelease: false
+          mobile: ios
+          args: ${{ steps.ios-signing.outputs.args }}
+          retryAttempts: 1
+          uploadUpdaterJson: false
+          uploadUpdaterSignatures: false
+          uploadWorkflowArtifacts: true
+          releaseAssetNamePattern: "[name]-[version]-[platform]-[arch][setup][ext]"

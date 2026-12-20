@@ -14,6 +14,7 @@ demo/GitHub Pages site.
 | `crates/chat-server`                   | axum router, handlers, CORS, static hosting                     |
 | `crates/chat`                          | Thin `chat` executable; argument/env parsing only               |
 | `packages/app`                         | `@open-chat/app` — richer self-hostable product frontend        |
+| `packages/app/src-tauri`               | Tauri native shell crate/config; independent Cargo workspace    |
 | `packages/app/src/components`          | Workspace shell, sidebar, message list, composer and dialogs    |
 | `packages/app/src/lib`                 | Types, pure chat helpers, seed data and `useChat` state hook    |
 | `packages/landing`                     | `@open-chat/landing` — lightweight static demo → GitHub Pages   |
@@ -22,6 +23,7 @@ demo/GitHub Pages site.
 | `packages/landing/src/data`            | Seed workspace: users, channels, DMs, messages                  |
 | `packages/landing/src/lib`             | Types, time formatting, `useChat` state hook                    |
 | `.github/workflows/ci.yaml`            | CI: Rust quality + frontend checks + Pages deployment           |
+| `.github/workflows/release.yaml`       | Native desktop/mobile builds + GitHub Releases                  |
 
 ## Commands
 
@@ -39,6 +41,8 @@ pnpm typecheck      # tsc --noEmit per package
 pnpm lint           # eslint per package
 pnpm test           # vitest unit tests
 pnpm format         # prettier
+pnpm dev:desktop    # Tauri shell + product frontend dev server
+pnpm build:desktop  # static export + native desktop bundle
 ```
 
 The API runs on `:8080` (`PORT` to override). `CHAT_DB` selects the SQLite
@@ -50,9 +54,12 @@ serve the UI alongside the API.
 - pnpm workspace + Turborepo; JS packages scoped `@open-chat/*`.
 - Both frontend packages are **static exports**. Do not add Next.js API routes
   or server runtime inside `packages/*`; all HTTP belongs in `crates/`.
-- `packages/app` currently persists state in browser `localStorage` and must
-  keep working without network access until frontend/backend integration is an
-  explicit task. Preserve its local-first behavior and hydration loading gate.
+- `packages/app` currently persists state in browser/webview `localStorage`
+  and must keep working without network access until frontend/backend
+  integration is an explicit task. Preserve its local-first behavior and
+  hydration loading gate. `packages/app/src-tauri` is an independent Cargo
+  workspace; do not add it to the backend workspace unless the compile-time
+  cost is explicitly accepted.
 - `packages/landing` is the lightweight demo. No client-side network fetching
   unless integration is explicitly requested.
 - React + Tailwind CSS v4 + daisyUI 5; strict TypeScript; `@/*` path alias.
@@ -85,4 +92,6 @@ copy Slack code, copy, icons or trade dress — the UI must remain original.
   `cargo clippy --workspace --all-targets -- -D warnings` and
   `cargo test --workspace`.
 - `packages/app/out/` and `packages/landing/out/` are generated successfully.
+- For desktop shell changes, run `cargo check`, `cargo fmt --check` and
+  `cargo clippy -- -D warnings` inside `packages/app/src-tauri`.
 - Update documentation when structure, commands or behavior change.
