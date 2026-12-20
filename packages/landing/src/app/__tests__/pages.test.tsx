@@ -2,6 +2,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import ErrorPage from '../error';
 import NotFoundPage from '../not-found';
+import DownloadsPage, {
+  metadata as downloadsMetadata,
+} from '../downloads/page';
 import HomePage, { metadata } from '../page';
 import sitemap from '../sitemap';
 
@@ -50,9 +53,31 @@ describe('app routes and metadata', () => {
     expect(error).toContain('Try again');
   });
 
-  it('exposes a sitemap entry for the workspace', () => {
+  it('renders the downloads page with all platforms', () => {
+    const html = renderToStaticMarkup(<DownloadsPage />);
+    expect(html).toContain('Open Chat everywhere');
+    for (const name of [
+      'macOS',
+      'Windows',
+      'Linux',
+      'Android',
+      'iOS',
+      'Web app',
+    ]) {
+      expect(html).toContain(name);
+    }
+    expect(html).toContain('Coming soon');
+    expect(html).toContain('Available');
+    expect(html).toContain('github.com/hieudoanm/open.chat/releases');
+    expect(downloadsMetadata.alternates?.canonical).toBe('/downloads');
+  });
+
+  it('exposes sitemap entries for the workspace and downloads', () => {
     const entries = sitemap();
-    expect(entries).toHaveLength(1);
+    expect(entries).toHaveLength(2);
     expect(entries[0].url).toBe('https://hieudoanm.github.io/open.chat/');
+    expect(entries[1].url).toBe(
+      'https://hieudoanm.github.io/open.chat/downloads'
+    );
   });
 });
