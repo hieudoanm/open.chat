@@ -71,7 +71,7 @@ export const DOWNLOADS: DownloadPlatform[] = [
     formats: ['.apk'],
     href: null,
     status: 'coming-soon',
-    note: 'Mobile shell is planned on top of the Tauri mobile targets.',
+    note: 'Tauri Android project scaffolded under packages/app/src-tauri/gen.',
   },
   {
     id: 'ios',
@@ -81,6 +81,6 @@ export const DOWNLOADS: DownloadPlatform[] = [
     formats: ['App Store'],
     href: null,
     status: 'coming-soon',
-    note: 'Mobile shell is planned on top of the Tauri mobile targets.',
+    note: 'Tauri iOS project scaffolded under packages/app/src-tauri/gen.',
   },
 ];

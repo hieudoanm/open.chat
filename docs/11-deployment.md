@@ -47,6 +47,13 @@ The command runs the static Next.js export first, then compiles and bundles
 under `packages/app/src-tauri/target/release`. Desktop release automation is
 not yet part of CI.
 
+Mobile targets are scaffolded via `pnpm --filter @open-chat/app tauri ios
+init` and `tauri android init`, which generate `src-tauri/gen/apple`
+(Xcode project + Podfile) and `src-tauri/gen/android` (Gradle project).
+Building them requires the platform toolchains: Xcode + a signing team for
+iOS (`APPLE_DEVELOPMENT_TEAM` or `bundle.iOS.developmentTeam`), and the
+Android SDK with NDK 29.0.13846066 + platform android-36 for Android.
+
 ## Self-hosted container
 
 The root `Dockerfile` builds a single self-contained image: the Rust `chat`
