@@ -59,4 +59,11 @@ describe('ChatApp', () => {
     expect(input.value).toBe('');
     expect(screen.queryByText('   ')).toBeNull();
   });
+  it('sends a message with the submit button', () => {
+    render(<ChatApp />);
+    const input = screen.getByPlaceholderText('Message the channel');
+    fireEvent.change(input, { target: { value: 'Submitted by click' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
+    expect(screen.getByText('Submitted by click')).toBeTruthy();
+  });
 });

@@ -126,6 +126,7 @@ name = "chat"
 version = "0.1.0"
 dependencies = [
  "chat-server",
+ "tempfile",
  "tokio",
  "tracing-subscriber",
 ]
@@ -164,6 +165,7 @@ version = "0.1.0"
 dependencies = [
  "chat-core",
  "rusqlite",
+ "tempfile",
  "thiserror",
  "uuid",
 ]

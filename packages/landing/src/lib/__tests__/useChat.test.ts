@@ -121,4 +121,23 @@ describe('useChat backend integration', () => {
       result.current.messages['c-general'].some((m) => m.text === 'still here')
     ).toBe(true);
   });
+  it('uses an empty message list when one conversation fetch fails', async () => {
+    fetchBootstrap.mockResolvedValue({
+      users: [],
+      channels: [
+        {
+          id: 'c-general',
+          name: 'general',
+          topic: 'Backend topic',
+          isPrivate: false,
+        },
+      ],
+      dms: [],
+    });
+    fetchMessages.mockRejectedValue(new Error('message fetch failed'));
+
+    const { result } = renderHook(() => useChat());
+    await waitFor(() => expect(result.current.online).toBe(true));
+    expect(result.current.messages['c-general']).toEqual([]);
+  });
 });

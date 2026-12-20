@@ -295,6 +295,32 @@ mod tests {
     }
 
     #[test]
+    fn reopening_a_database_preserves_data_without_reseeding() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("chat.db");
+        {
+            let store = Store::open(&path).unwrap();
+            store
+                .post_message("c-general", "u-me", "persisted")
+                .unwrap();
+        }
+        let store = Store::open(&path).unwrap();
+        assert_eq!(store.users().unwrap().len(), 5);
+        let messages = store.messages("c-general", 100, None).unwrap();
+        assert!(messages.iter().any(|m| m.text == "persisted"));
+    }
+
+    #[test]
+    fn messages_respects_limit_and_empty_conversations() {
+        let store = Store::in_memory().unwrap();
+        let newest_two = store.messages("c-general", 2, None).unwrap();
+        assert_eq!(newest_two.len(), 2);
+        assert_eq!(newest_two[0].id, "m-4");
+        assert_eq!(newest_two[1].id, "m-5");
+        assert!(store.messages("c-empty", 10, None).unwrap().is_empty());
+    }
+
+    #[test]
     fn before_cursor_paginates() {
         let store = Store::in_memory().unwrap();
         let all = store.messages("c-general", 100, None).unwrap();

@@ -148,6 +148,101 @@ async fn full_call_lifecycle() {
 }
 
 #[tokio::test]
+async fn join_unknown_conversation_and_invalid_json_error() {
+    let base = serve().await;
+    let mut me = connect(&base, "u-me").await;
+
+    send(&mut me, json!({"type":"join","conversationId":"nope"})).await;
+    let msg = recv(&mut me).await;
+    assert_eq!(msg["type"], json!("error"));
+    assert!(msg["message"].as_str().unwrap().contains("nope"));
+
+    // Raw invalid frame.
+    me.send(Message::Text("not json".into())).await.unwrap();
+    let msg = recv(&mut me).await;
+    assert_eq!(msg["type"], json!("error"));
+    assert_eq!(msg["message"], json!("invalid message"));
+}
+
+#[tokio::test]
+async fn call_join_and_leave_errors_for_bad_targets() {
+    let base = serve().await;
+    let mut me = connect(&base, "u-me").await;
+    let mut ana = connect(&base, "u-ana").await;
+
+    // Joining a nonexistent call errors.
+    send(&mut me, json!({"type":"callJoin","callId":"call-nope"})).await;
+    let msg = recv(&mut me).await;
+    assert_eq!(msg["type"], json!("error"));
+
+    // Leaving a call you're not in errors.
+    send(&mut ana, json!({"type":"callLeave","callId":"call-nope"})).await;
+    let msg = recv(&mut ana).await;
+    assert_eq!(msg["type"], json!("error"));
+
+    // Start a real call, then signal to a non-participant target.
+    send(
+        &mut me,
+        json!({"type":"callStart","conversationId":"c-general"}),
+    )
+    .await;
+    let started = recv(&mut me).await;
+    let call_id = started["callId"].as_str().unwrap().to_string();
+
+    send(
+        &mut me,
+        json!({"type":"signal","callId":call_id,"to":"u-ben","kind":"offer","payload":{}}),
+    )
+    .await;
+    let msg = recv(&mut me).await;
+    assert_eq!(msg["type"], json!("error"));
+    assert!(msg["message"].as_str().unwrap().contains("u-ben"));
+
+    // Signaling your own user id is also rejected.
+    send(
+        &mut me,
+        json!({"type":"signal","callId":call_id,"to":"u-me","kind":"ice","payload":{}}),
+    )
+    .await;
+    let msg = recv(&mut me).await;
+    assert_eq!(msg["type"], json!("error"));
+}
+
+#[tokio::test]
+async fn leave_unsubscribes_from_call_events() {
+    let base = serve().await;
+    let mut me = connect(&base, "u-me").await;
+    let mut ana = connect(&base, "u-ana").await;
+
+    send(&mut me, json!({"type":"join","conversationId":"c-general"})).await;
+    assert_eq!(recv(&mut me).await["type"], json!("joined"));
+    send(
+        &mut ana,
+        json!({"type":"join","conversationId":"c-general"}),
+    )
+    .await;
+    assert_eq!(recv(&mut ana).await["type"], json!("joined"));
+
+    // Unsubscribe, then a call starts — me should NOT see callStarted.
+    send(
+        &mut me,
+        json!({"type":"leave","conversationId":"c-general"}),
+    )
+    .await;
+    send(
+        &mut ana,
+        json!({"type":"callStart","conversationId":"c-general"}),
+    )
+    .await;
+    let msg = recv(&mut ana).await;
+    assert_eq!(msg["type"], json!("callStarted"));
+
+    // me's socket should stay silent.
+    let silent = tokio::time::timeout(Duration::from_millis(300), me.next()).await;
+    assert!(silent.is_err(), "expected no message after unsubscribe");
+}
+
+#[tokio::test]
 async fn signals_rejected_for_non_participants() {
     let base = serve().await;
     let mut me = connect(&base, "u-me").await;
