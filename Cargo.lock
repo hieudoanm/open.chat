@@ -123,7 +123,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "chat"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "chat-server",
  "tempfile",
@@ -133,7 +133,7 @@ dependencies = [
 
 [[package]]
 name = "chat-core"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -141,7 +141,7 @@ dependencies = [
 
 [[package]]
 name = "chat-server"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "axum",
  "chat-core",
@@ -161,7 +161,7 @@ dependencies = [
 
 [[package]]
 name = "chat-store"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "chat-core",
  "rusqlite",

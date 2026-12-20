@@ -1,6 +1,6 @@
 [package]
 name = "openchat-desktop"
-version = "0.1.0"
+version = "0.0.1"
 description = "OpenChat desktop application shell"
 authors = ["hieudoanm <hieu.doan.professional@gmail.com>"]
 license = "MIT"
