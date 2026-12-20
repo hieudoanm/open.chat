@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: open-chat
+  labels:
+    app.kubernetes.io/name: open-chat
+spec:
+  # SQLite is single-writer — keep replicas at 1 until the store moves to a
+  # shared database.
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: open-chat
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: open-chat
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      containers:
+        - name: open-chat
+          image: open-chat:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+            - name: CHAT_DB
+              value: /data/chat.db
+            - name: CHAT_STATIC_DIR
+              value: /opt/open-chat/web
+            - name: RUST_LOG
+              value: info
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: open-chat-data

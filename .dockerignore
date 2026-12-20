@@ -1,0 +1,17 @@
+.git
+.github
+target
+**/node_modules
+**/.next
+**/out
+**/.turbo
+**/src-tauri/target
+coverage
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+!.env.example
+Dockerfile
+docker-compose.yml

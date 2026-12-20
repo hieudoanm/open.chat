@@ -1,0 +1,15 @@
+services:
+  open-chat:
+    build: .
+    image: open-chat:local
+    ports:
+      - "8080:8080"
+    volumes:
+      - open-chat-data:/data
+    environment:
+      CHAT_DB: /data/chat.db
+      CHAT_STATIC_DIR: /opt/open-chat/web
+    restart: unless-stopped
+
+volumes:
+  open-chat-data:
