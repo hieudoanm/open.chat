@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" role="img" aria-label="Open Chat">
+  <rect width="420" height="420" rx="88" fill="#1e1b4b"/>
+  <circle cx="352" cy="68" r="120" fill="#8b5cf6" opacity=".25"/>
+  <circle cx="60" cy="370" r="100" fill="#22d3ee" opacity=".14"/>
+  <g transform="translate(76 71) scale(4.2)">
+    <path d="M18 22h28a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H30l-8 6v-6h-4a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4z" fill="#ffffff"/>
+    <circle cx="25" cy="32" r="2.4" fill="#4f46e5"/>
+    <circle cx="32" cy="32" r="2.4" fill="#4f46e5"/>
+    <circle cx="39" cy="32" r="2.4" fill="#4f46e5"/>
+  </g>
+</svg>

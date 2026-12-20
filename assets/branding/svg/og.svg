@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Open Chat — team chat, clean room">
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#1e1b4b"/>
+      <stop offset=".55" stop-color="#312e81"/>
+      <stop offset="1" stop-color="#0e7490"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" x2="1">
+      <stop offset="0" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1058" cy="92" r="220" fill="#8b5cf6" opacity=".18"/>
+  <circle cx="1080" cy="548" r="190" fill="#22d3ee" opacity=".14"/>
+  <g transform="translate(82 78)">
+    <rect width="108" height="108" rx="24" fill="#4f46e5"/>
+    <g transform="translate(13.5 12.5) scale(1.08)">
+      <path d="M18 22h28a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H30l-8 6v-6h-4a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4z" fill="#ffffff"/>
+      <circle cx="25" cy="32" r="2.4" fill="#4f46e5"/>
+      <circle cx="32" cy="32" r="2.4" fill="#4f46e5"/>
+      <circle cx="39" cy="32" r="2.4" fill="#4f46e5"/>
+    </g>
+  </g>
+  <text x="82" y="284" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="82" font-weight="900" letter-spacing="-4">Open Chat</text>
+  <text x="82" y="358" fill="#ffffff" fill-opacity=".78" font-family="Inter, Arial, sans-serif" font-size="34">Team chat, clean room — channels, DMs, keyboard-first.</text>
+  <text x="82" y="446" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="700">Runs entirely in your browser · no account · no backend</text>
+  <text x="82" y="535" fill="#ffffff" fill-opacity=".62" font-family="Inter, Arial, sans-serif" font-size="24">hieudoanm.github.io/open.chat</text>
+  <g transform="translate(815 150) scale(4.2)">
+    <rect x="-6" y="-6" width="76" height="76" rx="18" fill="#4f46e5"/>
+    <path d="M18 22h28a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H30l-8 6v-6h-4a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4z" fill="#ffffff"/>
+    <circle cx="25" cy="32" r="2.4" fill="#4f46e5"/>
+    <circle cx="32" cy="32" r="2.4" fill="#4f46e5"/>
+    <circle cx="39" cy="32" r="2.4" fill="#4f46e5"/>
+  </g>
+  <path d="M82 584H540" stroke="url(#accent)" stroke-width="4"/>
+</svg>
