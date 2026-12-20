@@ -1,0 +1,11 @@
+# Open Chat
+
+A clean-room, open-source team chat application — channels, direct messages,
+and a keyboard-first composer — inspired by modern workplace chat tools but
+implemented from scratch. No Slack code, assets, or trademarks are used.
+
+- App: packages/landing (Next.js static export, fully client-side)
+- Repository: https://github.com/hieudoanm/open.chat
+
+All state lives in the browser; there is no backend, account system, or
+message persistence beyond the session.

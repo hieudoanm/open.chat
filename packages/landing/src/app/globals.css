@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+
+@plugin 'daisyui' {
+  themes:
+    open-chat-light --default,
+    open-chat-dark;
+}
+
+@plugin 'daisyui/theme' {
+  name: 'open-chat-light';
+  default: true;
+  prefersdark: false;
+  color-scheme: 'light';
+  --color-base-100: oklch(1 0 0);
+  --color-base-200: oklch(0.97 0.004 285);
+  --color-base-300: oklch(0.92 0.008 285);
+  --color-base-content: oklch(0.22 0.03 285);
+  --color-primary: oklch(0.51 0.21 292);
+  --color-primary-content: oklch(0.98 0 0);
+  --color-secondary: oklch(0.62 0.19 200);
+  --color-secondary-content: oklch(0.98 0 0);
+  --color-accent: oklch(0.6 0.2 340);
+  --color-accent-content: oklch(0.98 0 0);
+  --color-neutral: oklch(0.24 0.03 285);
+  --color-neutral-content: oklch(0.98 0 0);
+  --color-info: oklch(0.6 0.15 245);
+  --color-info-content: oklch(0.98 0 0);
+  --color-success: oklch(0.66 0.15 155);
+  --color-success-content: oklch(0.98 0 0);
+  --color-warning: oklch(0.76 0.15 85);
+  --color-warning-content: oklch(0.2 0.03 285);
+  --color-error: oklch(0.58 0.22 25);
+  --color-error-content: oklch(0.98 0 0);
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+}
+
+@plugin 'daisyui/theme' {
+  name: 'open-chat-dark';
+  default: false;
+  prefersdark: true;
+  color-scheme: 'dark';
+  --color-base-100: oklch(0.19 0.02 285);
+  --color-base-200: oklch(0.23 0.025 285);
+  --color-base-300: oklch(0.28 0.03 285);
+  --color-base-content: oklch(0.92 0.01 285);
+  --color-primary: oklch(0.62 0.19 292);
+  --color-primary-content: oklch(0.15 0.02 285);
+  --color-secondary: oklch(0.68 0.14 200);
+  --color-secondary-content: oklch(0.15 0.02 285);
+  --color-accent: oklch(0.68 0.18 340);
+  --color-accent-content: oklch(0.15 0.02 285);
+  --color-neutral: oklch(0.3 0.03 285);
+  --color-neutral-content: oklch(0.95 0 0);
+  --color-info: oklch(0.68 0.14 245);
+  --color-info-content: oklch(0.15 0.02 285);
+  --color-success: oklch(0.7 0.14 155);
+  --color-success-content: oklch(0.15 0.02 285);
+  --color-warning: oklch(0.78 0.14 85);
+  --color-warning-content: oklch(0.2 0.03 285);
+  --color-error: oklch(0.66 0.19 25);
+  --color-error-content: oklch(0.15 0.02 285);
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+}
+
+html,
+body {
+  height: 100%;
+}

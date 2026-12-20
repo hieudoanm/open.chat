@@ -1,0 +1,6 @@
+/* TEAM */
+Owner: Hieu Doan
+Site: https://hieudoanm.github.io/open.chat/
+
+/* THANKS */
+Built with Next.js, React, Tailwind CSS, and daisyUI.
