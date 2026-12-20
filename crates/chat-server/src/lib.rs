@@ -1,15 +1,18 @@
-//! Open Chat HTTP server: JSON API under `/api` plus optional static hosting
-//! of the built landing export.
+//! Open Chat HTTP server: JSON API under `/api`, a WebSocket signaling
+//! endpoint at `/api/ws`, and optional static hosting of the built landing
+//! export.
 
+mod calls;
 mod handlers;
+mod hub;
 mod state;
+mod ws;
 
 pub use state::AppState;
 
 use axum::http::{Method, StatusCode, header};
 use chat_store::Store;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
 use tower_http::cors::{AllowOrigin, CorsLayer};
 use tower_http::services::ServeDir;
 
@@ -30,6 +33,11 @@ pub fn app(state: AppState, static_dir: Option<PathBuf>) -> axum::Router {
             "/conversations/{id}/messages",
             axum::routing::get(handlers::list_messages).post(handlers::post_message),
         )
+        .route(
+            "/conversations/{id}/call",
+            axum::routing::get(handlers::active_call),
+        )
+        .route("/ws", axum::routing::get(ws::ws_handler))
         .with_state(state.clone());
 
     let router = axum::Router::new().nest("/api", api).layer(cors);
@@ -46,12 +54,7 @@ pub fn app(state: AppState, static_dir: Option<PathBuf>) -> axum::Router {
 
 /// Open a store at `db_path` (or `:memory:`) and build the app router.
 pub fn app_with_store(store: Store) -> axum::Router {
-    app(
-        AppState {
-            store: Arc::new(Mutex::new(store)),
-        },
-        None,
-    )
+    app(AppState::new(store), None)
 }
 
 /// Open the default on-disk store (`CHAT_DB`, default `chat.db`) and serve
@@ -62,11 +65,6 @@ pub async fn serve(db_path: &str, static_dir: Option<PathBuf>, port: u16) {
         .await
         .expect("failed to bind port");
     tracing::info!(port, db_path, "open-chat server listening");
-    let router = app(
-        AppState {
-            store: Arc::new(Mutex::new(store)),
-        },
-        static_dir,
-    );
+    let router = app(AppState::new(store), static_dir);
     axum::serve(listener, router).await.expect("server failed");
 }

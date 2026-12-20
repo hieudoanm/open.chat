@@ -11,6 +11,9 @@
 - [x] axum JSON API: health, bootstrap, list/post messages with cursor
       pagination and `{ "error": ... }` shape; optional `ServeDir` static
       hosting of the landing export
+- [x] Call signaling: `/api/ws` WebSocket + in-memory call registry —
+      join/leave subscriptions, one call per conversation, mesh SDP/ICE
+      routing, `GET .../call` active-call lookup, disconnect cleanup
 - [x] `packages/landing` Next.js 16 static export (`/open.chat` basePath)
 - [x] Chat workspace UI: sidebar, message list, composer, avatars
 - [x] Seed data model + `useChat` state hook
@@ -37,7 +40,11 @@
 - [ ] **Keyboard shortcuts** — quick-switcher (Ctrl+K), up-arrow edit
 - [ ] **E2E spec suite** — Playwright tests beyond the screenshot smoke
 - [ ] **PWA manifest** — installable offline app shell
-- [ ] Optional: WebSocket/SSE real-time delivery on `chat-server`
+- [ ] **WebRTC client** — browser peer connections (mesh) driven by the
+      signaling protocol; call UI (join/leave, participant list, mute)
+- [ ] **Group-call scalability** — SFU (LiveKit/mediasoup) if mesh exceeds
+      ~4–6 participants
+- [ ] **Call history** — persist call events alongside messages
 
 ## Explicit non-goals
 

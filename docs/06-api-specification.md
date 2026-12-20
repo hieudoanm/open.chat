@@ -14,10 +14,46 @@ names are camelCase.
 | GET    | `/api/bootstrap`                   | `{ users, channels, dms }` seed aggregates                                                       |
 | GET    | `/api/conversations/{id}/messages` | Messages ascending by `ts`; query `limit` (default 100, max 500), `before` (exclusive ts cursor) |
 | POST   | `/api/conversations/{id}/messages` | Body `{ "authorId", "text" }` → `201` + `Message`                                                |
+| GET    | `/api/conversations/{id}/call`     | Active call snapshot or `null`                                                                   |
+| GET    | `/api/ws?userId={id}`              | WebSocket upgrade — signaling channel                                                            |
 
 Conversation ids are channel ids (`c-*`) or DM ids (`dm-*`). Unknown
 conversations → `404`; unknown author or empty text → `400`; server faults →
-`500`.
+`500`. Unknown `userId` on the WebSocket upgrade → `400`.
+
+## WebSocket signaling (`/api/ws`)
+
+JSON text frames discriminated by `type` (camelCase fields). Call media is
+WebRTC peer-to-peer; this channel carries only lifecycle events and SDP/ICE
+signaling. One active call per conversation; call state is in-memory and
+ends when the last participant leaves or disconnects.
+
+Client → server (`ClientMessage`):
+
+| `type`      | Fields                                                              | Effect                                                                     |
+| ----------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `join`      | `conversationId`                                                    | Subscribe to a conversation's events                                       |
+| `leave`     | `conversationId`                                                    | Unsubscribe                                                                |
+| `callStart` | `conversationId`                                                    | Start a call (error if one is active)                                      |
+| `callJoin`  | `callId`                                                            | Join a call                                                                |
+| `callLeave` | `callId`                                                            | Leave a call                                                               |
+| `signal`    | `callId`, `kind` (`offer`/`answer`/`ice`), `payload`, optional `to` | Route a WebRTC signal; `to` omitted = mesh broadcast to other participants |
+
+Server → client (`ServerMessage`):
+
+| `type`        | Fields                                             | Meaning                                    |
+| ------------- | -------------------------------------------------- | ------------------------------------------ |
+| `error`       | `message`                                          | Protocol/state error                       |
+| `joined`      | `conversationId`                                   | Subscription confirmed                     |
+| `callStarted` | `callId`, `conversationId`, `by`                   | Call started (to conversation subscribers) |
+| `callJoined`  | `callId`, `userId`, `participants`                 | Participant joined (full roster)           |
+| `callLeft`    | `callId`, `userId`                                 | Participant left                           |
+| `callEnded`   | `callId`                                           | Last participant left                      |
+| `signal`      | `callId`, `from`, `kind`, `payload`, optional `to` | Forwarded WebRTC signal                    |
+
+Lifecycle events fan out to call participants (all their tabs) **and**
+conversation subscribers, deduplicated per connection. Disconnecting a
+socket implicitly leaves every call the user was in.
 
 Static hosting: when `CHAT_STATIC_DIR` points at a directory containing
 `index.html`, all non-API routes fall through to `ServeDir`; otherwise

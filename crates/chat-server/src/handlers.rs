@@ -2,6 +2,7 @@ use crate::state::{ApiError, AppState};
 use axum::Json;
 use axum::extract::{Path, Query, State};
 use axum::http::StatusCode;
+use chat_core::signaling::ActiveCall;
 use chat_core::{Bootstrap, Message, NewMessage};
 use serde::Deserialize;
 
@@ -42,6 +43,28 @@ pub async fn list_messages(
     }
     let limit = query.limit.unwrap_or(100).clamp(1, 500);
     Ok(Json(store.messages(&id, limit, query.before)?))
+}
+
+/// Active call in a conversation, or `null` when none is running.
+pub async fn active_call(
+    State(state): State<AppState>,
+    Path(id): Path<String>,
+) -> Result<Json<Option<ActiveCall>>, ApiError> {
+    let exists = {
+        let store = state
+            .store
+            .lock()
+            .map_err(|_| ApiError::internal("store poisoned"))?;
+        store.conversation_exists(&id)?
+    };
+    if !exists {
+        return Err(ApiError::not_found(format!("conversation not found: {id}")));
+    }
+    let calls = state
+        .calls
+        .lock()
+        .map_err(|_| ApiError::internal("calls poisoned"))?;
+    Ok(Json(calls.active_in_conversation(&id)))
 }
 
 pub async fn post_message(

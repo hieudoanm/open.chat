@@ -17,7 +17,7 @@ repository = "https://github.com/hieudoanm/open.chat"
 [workspace.dependencies]
 chat-core = { path = "crates/chat-core" }
 chat-store = { path = "crates/chat-store" }
-axum = "=0.8.9"
+axum = { version = "=0.8.9", features = ["ws"] }
 tokio = { version = "=1.54.2", features = ["full"] }
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = "=1.0.157"
@@ -29,6 +29,8 @@ tracing = "=0.1.44"
 tracing-subscriber = { version = "=0.3.23", features = ["env-filter"] }
 tempfile = "=3.27.0"
 tower = { version = "=0.5.3", features = ["util"] }
+futures-util = "=0.3.31"
+tokio-tungstenite = "=0.28.0"
 
 [profile.release]
 lto = true

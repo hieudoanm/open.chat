@@ -1,3 +1,5 @@
+use crate::calls::CallRegistry;
+use crate::hub::Hub;
 use axum::Json;
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
@@ -6,10 +8,24 @@ use serde_json::json;
 use std::sync::{Arc, Mutex};
 
 pub type SharedStore = Arc<Mutex<chat_store::Store>>;
+pub type SharedCalls = Arc<Mutex<CallRegistry>>;
+pub type SharedHub = Arc<Mutex<Hub>>;
 
 #[derive(Clone)]
 pub struct AppState {
     pub store: SharedStore,
+    pub calls: SharedCalls,
+    pub hub: SharedHub,
+}
+
+impl AppState {
+    pub fn new(store: chat_store::Store) -> Self {
+        Self {
+            store: Arc::new(Mutex::new(store)),
+            calls: Arc::new(Mutex::new(CallRegistry::new())),
+            hub: Arc::new(Mutex::new(Hub::new())),
+        }
+    }
 }
 
 pub struct ApiError {

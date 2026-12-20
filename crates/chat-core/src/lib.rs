@@ -1,6 +1,8 @@
 //! Domain types for Open Chat. Field names serialize to camelCase JSON so the
 //! Rust backend can serve the existing TypeScript landing unchanged.
 
+pub mod signaling;
+
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
