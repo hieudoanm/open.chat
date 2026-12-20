@@ -205,7 +205,7 @@ jobs:
       - name: Set up JDK
         uses: actions/setup-java@v5
         with:
-          java-version: "21"
+          java-version: "21.0.13+9.0.LTS"
           distribution: temurin
 
       - name: Set up Android SDK
