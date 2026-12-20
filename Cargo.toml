@@ -1,0 +1,36 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/chat-core",
+    "crates/chat-store",
+    "crates/chat-server",
+    "crates/chat",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89.0"
+license = "MIT"
+repository = "https://github.com/hieudoanm/open.chat"
+
+[workspace.dependencies]
+chat-core = { path = "crates/chat-core" }
+chat-store = { path = "crates/chat-store" }
+axum = "=0.8.9"
+tokio = { version = "=1.54.2", features = ["full"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+rusqlite = { version = "=0.44.0", features = ["bundled"] }
+uuid = { version = "=1.29.3", features = ["v4"] }
+thiserror = "=2.0.20"
+tower-http = { version = "=0.7.1", features = ["cors", "fs", "limit"] }
+tracing = "=0.1.44"
+tracing-subscriber = { version = "=0.3.23", features = ["env-filter"] }
+tempfile = "=3.27.0"
+tower = { version = "=0.5.3", features = ["util"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

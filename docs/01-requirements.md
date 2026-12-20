@@ -19,8 +19,9 @@
 
 ## Non-functional requirements
 
-- **NFR-1** Static export only — no API routes, server runtime, or
-  client-side network fetching.
+- **NFR-1** `packages/landing` is a static export only — no API routes or
+  server runtime inside the Next.js app. All HTTP lives in `crates/`; the
+  frontend must work without the backend.
 - **NFR-2** Deterministic seed data: fixed timestamps so SSR and client
   renders agree (no hydration mismatch).
 - **NFR-3** Keyboard accessible: all actions reachable by keyboard with

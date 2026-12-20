@@ -4,7 +4,13 @@
 
 ```text
 open.chat/
-├── package.json / pnpm-workspace.yaml / turbo.json   # workspace root
+├── Cargo.toml                     # Rust workspace (chat-*, release profile)
+├── crates/
+│   ├── chat-core/                 # domain models + request types (camelCase JSON)
+│   ├── chat-store/                # SQLite schema, seed, repositories
+│   ├── chat-server/               # axum router, handlers, static hosting
+│   └── chat/                      # thin `chat` executable
+├── package.json / pnpm-workspace.yaml / turbo.json   # JS workspace root
 ├── packages/
 │   └── landing/                  # @open-chat/landing — the whole app
 │       ├── src/app/              # routes, layout, globals.css, sitemap
@@ -15,13 +21,33 @@ open.chat/
 │       └── e2e/screenshots.mjs   # Playwright smoke capture
 ├── assets/                       # canonical branding SVG/PNG + sync scripts
 ├── docs/                         # this specification
-└── .github/workflows/ci.yaml     # CI + GitHub Pages deploy
+└── .github/workflows/ci.yaml     # CI: Rust quality + Pages deploy
 ```
+
+## Backend architecture
+
+The Rust workspace mirrors the frontend seed data so both start from the
+same workspace:
+
+- **`chat-core`** — serde types (`User`, `Channel`, `DirectMessage`,
+  `Message`, `NewMessage`, `Bootstrap`) with `camelCase` JSON so the API
+  matches the TypeScript contracts. No I/O, no feature logic.
+- **`chat-store`** — owns all SQL. `Store::open(path)` creates the schema
+  (`users`, `channels`, `dms`, `messages`), seeds the demo workspace when
+  empty (mirroring `src/data/workspace.ts`, including the fixed
+  `BASE_TS`), and exposes repositories for users/channels/dms/messages
+  with cursor pagination (`before` timestamp).
+- **`chat-server`** — axum router: `GET /api/health`, `GET /api/bootstrap`,
+  `GET|POST /api/conversations/{id}/messages`. CORS open for development;
+  `ServeDir` fallback serves `CHAT_STATIC_DIR` (the landing `out/` export)
+  when present. Errors return `{ "error": "..." }`.
+- **`chat`** — thin binary: `chat serve` (default), env-driven
+  (`PORT`, `CHAT_DB`, `CHAT_STATIC_DIR`).
 
 ## Data flow
 
 ```text
-src/data/workspace.ts (seed)
+seed (chat-store seed.rs ≡ src/data/workspace.ts)
         │
         ▼
 useChat()  ── state: activeId, messages{convId → Message[]}
@@ -31,8 +57,9 @@ useChat()  ── state: activeId, messages{convId → Message[]}
         └──▶ Composer     (sendMessage → append + sort)
 ```
 
-Everything is client-side React state seeded once from static data. There is
-no store, no persistence layer, and no network I/O.
+Frontend state is in-memory React state seeded once from static data. The
+backend persists the same shape to SQLite and exposes it over `/api`; the
+frontend does not call the API yet (static export has no runtime fetch).
 
 ## Key flows
 

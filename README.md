@@ -7,10 +7,14 @@ are used.
 
 ## Structure
 
+- `crates/` — Rust backend: `chat-core` (domain types), `chat-store`
+  (SQLite + seed), `chat-server` (axum JSON API + optional static hosting),
+  `chat` (thin binary). `cargo run -p chat -- serve` starts it on :8080.
 - `packages/landing` (`@open-chat/landing`) — Next.js 16 static export →
-  GitHub Pages (`basePath: "/open.chat"` in production). The whole app lives
-  here: a Slack-style workspace UI with channels, DMs, message history, and a
-  composer. All state is client-side; there is no backend.
+  GitHub Pages (`basePath: "/open.chat"` in production). A Slack-style
+  workspace UI with channels, DMs, message history, and a composer. The
+  static build keeps all state client-side; the Rust backend serves the
+  same workspace over `/api` for self-hosted deployments.
 
 ## Commands
 
@@ -22,13 +26,20 @@ pnpm typecheck      # tsc --noEmit
 pnpm lint           # eslint
 pnpm test           # vitest unit tests with coverage
 pnpm format         # prettier
+
+cargo fmt --all
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo run -p chat -- serve   # API on :8080 (CHAT_DB, CHAT_STATIC_DIR)
 ```
 
 ## Conventions
 
 - pnpm + Turborepo; JS packages scoped `@open-chat/*`.
 - The landing is a **static export only** — `output: 'export'` must stay; no
-  API routes, no server runtime, no client-side network fetching.
+  API routes or server runtime inside `packages/landing`. The Rust backend
+  in `crates/` owns all HTTP; the frontend may call it via
+  `NEXT_PUBLIC_CHAT_API_URL` but must degrade gracefully without it.
 - Keep the UI framework-light: React + Tailwind CSS v4 + daisyUI 5.
 - Domain data lives in `src/data/` (seed workspace), pure helpers in
   `src/lib/`; components stay thin.

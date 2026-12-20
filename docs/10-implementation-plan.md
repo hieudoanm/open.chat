@@ -4,6 +4,13 @@
 
 - [x] pnpm + Turborepo workspace scaffold (root configs, turbo, commitlint,
       renovate, husky, lint-staged)
+- [x] Cargo workspace scaffold (`chat-core`, `chat-store`, `chat-server`,
+      `chat` binary) mirroring the `open.pm` crate layout
+- [x] SQLite schema + idempotent seed mirroring `src/data/workspace.ts`
+      (same users/channels/DMs/messages, fixed `BASE_TS`)
+- [x] axum JSON API: health, bootstrap, list/post messages with cursor
+      pagination and `{ "error": ... }` shape; optional `ServeDir` static
+      hosting of the landing export
 - [x] `packages/landing` Next.js 16 static export (`/open.chat` basePath)
 - [x] Chat workspace UI: sidebar, message list, composer, avatars
 - [x] Seed data model + `useChat` state hook
@@ -12,11 +19,15 @@
 - [x] Branding pipeline (`assets/` SVG masters → PNG/ICO → `public/`)
 - [x] `.github` community files + CI workflow with Pages deploy
 - [x] `docs/` specification series
+- [x] CI Rust quality job (fmt, clippy `-D warnings`, `cargo test`)
 
 ## In progress / next
 
-- [ ] **Persistence** — localStorage (or IndexedDB) so sent messages and the
-      active conversation survive reloads
+- [ ] **Frontend ↔ backend wiring** — `useChat`/api client fetching
+      `/api/bootstrap` + messages, posting via `POST`, `NEXT_PUBLIC_CHAT_API_URL`
+- [ ] **Persistence (frontend fallback)** — localStorage/IndexedDB for the
+      purely-static Pages deployment path
+- [ ] **Auth** — single-user token or accounts before multi-user use
 - [ ] **Threads** — per-message reply threads
 - [ ] **Reactions & emoji picker** — replace the decorative emoji button
 - [ ] **Search** — wire the sidebar search input to filter conversations
@@ -26,8 +37,7 @@
 - [ ] **Keyboard shortcuts** — quick-switcher (Ctrl+K), up-arrow edit
 - [ ] **E2E spec suite** — Playwright tests beyond the screenshot smoke
 - [ ] **PWA manifest** — installable offline app shell
-- [ ] Optional: `packages/server` or WASM sync engine if multi-user ever
-      becomes a goal (currently a non-goal)
+- [ ] Optional: WebSocket/SSE real-time delivery on `chat-server`
 
 ## Explicit non-goals
 

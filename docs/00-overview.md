@@ -8,9 +8,11 @@ keyboard-first composer — implemented entirely from scratch. It is inspired
 by modern workplace chat tools but shares no code, assets, or trade dress
 with them.
 
-The whole product is a static web app: `packages/landing` is a Next.js 16
-static export deployed to GitHub Pages. All state lives in the browser; there
-is no backend, account system, or network dependency.
+The product has two halves: `packages/landing` is a Next.js 16 static export
+deployed to GitHub Pages, and `crates/` is a Rust backend (axum + SQLite)
+that serves a JSON API mirroring the same seed workspace and can host the
+static export. All frontend state still lives in the browser by default;
+there is no account system or real-time sync yet.
 
 ## Scope (current)
 
@@ -23,17 +25,21 @@ is no backend, account system, or network dependency.
 ## Non-goals (for now)
 
 - Real accounts, authentication, or multi-user sync
-- Message persistence beyond the session
+- Message persistence beyond the session (the Rust backend persists to
+  SQLite; the static frontend does not yet call it)
 - Threads, reactions, file uploads, search, notifications
-- Any server or API
+- WebSockets / real-time delivery
 
 ## Stack at a glance
 
-pnpm + Turborepo monorepo · Next.js 16 (`output: 'export'`) · React 19 ·
-Tailwind CSS v4 · daisyUI 5 · TypeScript strict · Vitest (80% coverage
-thresholds) · Playwright (screenshot smoke only).
+pnpm + Turborepo + Cargo workspace · Next.js 16 (`output: 'export'`) ·
+React 19 · Tailwind CSS v4 · daisyUI 5 · TypeScript strict · Vitest (80%
+coverage thresholds) · Playwright (screenshot smoke only) · Rust 2024 ·
+axum · rusqlite (bundled SQLite).
 
 ## Repository layout
 
-See `04-architecture.md`. In short: `packages/landing` holds the app;
-`assets/` holds canonical branding; `docs/` is this specification.
+See `04-architecture.md`. In short: `crates/` holds the Rust backend
+(`chat-core` types, `chat-store` SQLite + seed, `chat-server` axum API,
+`chat` binary); `packages/landing` holds the app; `assets/` holds canonical
+branding; `docs/` is this specification.

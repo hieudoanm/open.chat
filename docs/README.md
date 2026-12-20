@@ -22,6 +22,8 @@ team chat application.
 ## Status
 
 The repository is scaffolded: `packages/landing` ships a working
-single-workspace chat UI (channels, DMs, seeded history, composer). There is
-no backend, auth, or persistence yet — see `10-implementation-plan.md` for
+single-workspace chat UI (channels, DMs, seeded history, composer), and
+`crates/` provides a Rust backend — axum JSON API over SQLite seeded with
+the same workspace. The frontend does not call the API yet; auth and
+real-time sync are not implemented — see `10-implementation-plan.md` for
 what is planned next.
