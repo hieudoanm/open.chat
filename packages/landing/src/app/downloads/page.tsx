@@ -35,8 +35,9 @@ const DownloadsPage: FC = () => (
       </h1>
       <p className="text-base-content/70 mt-3 max-w-2xl">
         The web app works in any modern browser today. Native desktop builds
-        ship through the Tauri shell in <code>packages/app</code>; mobile builds
-        follow on the Tauri mobile targets. Signed artifacts are published on{' '}
+        ship through the Tauri shell in <code>packages/apps/web</code>; mobile
+        builds follow on the Tauri mobile targets. Signed artifacts are
+        published on{' '}
         <a
           href={RELEASES_URL}
           target="_blank"

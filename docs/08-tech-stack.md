@@ -2,14 +2,14 @@
 
 ## Runtime / framework
 
-| Layer    | Choice                                    |
-| -------- | ----------------------------------------- |
-| Language | TypeScript 6.0.3 (strict)                 |
-| UI       | React 19.3.1, Next.js 16.5.3 (App Router) |
-| Styling  | Tailwind CSS 4.3.5 + daisyUI 5.8.3        |
-| Icons    | react-icons 5.7.0 (Phosphor `pi` set)     |
-| Fonts    | Inter via `next/font/google`              |
-| Native   | Tauri 2.12 (`packages/app/src-tauri`)     |
+| Layer    | Choice                                     |
+| -------- | ------------------------------------------ |
+| Language | TypeScript 6.0.3 (strict)                  |
+| UI       | React 19.3.1, Next.js 16.5.3 (App Router)  |
+| Styling  | Tailwind CSS 4.3.5 + daisyUI 5.8.3         |
+| Icons    | react-icons 5.7.0 (Phosphor `pi` set)      |
+| Fonts    | Inter via `next/font/google`               |
+| Native   | Tauri 2.12 (`packages/apps/web/src-tauri`) |
 
 ## Build / workspace
 

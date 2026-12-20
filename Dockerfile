@@ -12,10 +12,10 @@ FROM node:26-bookworm-slim AS frontend
 RUN corepack enable
 WORKDIR /src
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
-COPY packages/app/package.json packages/app/package.json
+COPY packages/apps/web/package.json packages/apps/web/package.json
 COPY packages/landing/package.json packages/landing/package.json
 RUN pnpm install --frozen-lockfile --filter @open-chat/app...
-COPY packages/app ./packages/app
+COPY packages/apps/web ./packages/apps/web
 RUN pnpm --filter @open-chat/app build
 
 # ---- Self-contained runtime ----
@@ -30,7 +30,7 @@ RUN apt-get update \
     && chown openchat:openchat /data
 
 COPY --from=backend /src/target/release/chat /usr/local/bin/chat
-COPY --from=frontend /src/packages/app/out /opt/open-chat/web
+COPY --from=frontend /src/packages/apps/web/out /opt/open-chat/web
 
 ENV PORT=8080 \
     CHAT_DB=/data/chat.db \

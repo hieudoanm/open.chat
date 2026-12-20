@@ -28,7 +28,7 @@ fully static HTML/CSS/JS. Production `basePath`/`assetPrefix` are
 The landing site is a rolling deploy on every `master` push. Native application
 releases are built by `.github/workflows/release.yaml`, either manually with
 **Run workflow** or by pushing a tag named `app-v<version>`. The tag must match
-`packages/app/src-tauri/tauri.conf.json`; for version `0.1.0` the tag is
+`packages/apps/web/src-tauri/tauri.conf.json`; for version `0.1.0` the tag is
 `app-v0.1.0`.
 
 The release workflow builds:
@@ -44,7 +44,7 @@ named `OpenChat v<version>`.
 
 ## Desktop and mobile applications
 
-The product frontend also has a Tauri shell in `packages/app/src-tauri`. Local
+The product frontend also has a Tauri shell in `packages/apps/web/src-tauri`. Local
 desktop development uses:
 
 ```bash
@@ -58,7 +58,7 @@ pnpm build:desktop
 ```
 
 The command runs the static Next.js export first, then compiles and bundles
-under `packages/app/src-tauri/target/release`.
+under `packages/apps/web/src-tauri/target/release`.
 
 The generated mobile projects are committed at `src-tauri/gen/apple` (Xcode
 project + Podfile) and `src-tauri/gen/android` (Gradle project). Building them
@@ -100,8 +100,8 @@ later if needed.
 
 The root `Dockerfile` builds a single self-contained image: the Rust `chat`
 binary (API + WebSocket signaling + static file fallback) plus the
-`packages/app` static export. Multi-stage build — `rust:1-bookworm` compiles
-`chat --release`, `node:26-bookworm-slim` produces `packages/app/out`, and a
+`packages/apps/web` static export. Multi-stage build — `rust:1-bookworm` compiles
+`chat --release`, `node:26-bookworm-slim` produces `packages/apps/web/out`, and a
 `debian:bookworm-slim` runtime runs as the non-root `openchat` user (uid/gid
 10001).
 

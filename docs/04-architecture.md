@@ -29,9 +29,9 @@ open.chat/
 
 ## Native shell
 
-`packages/app/src-tauri` is a minimal Tauri v2 shell. Development loads
+`packages/apps/web/src-tauri` is a minimal Tauri v2 shell. Development loads
 `http://localhost:3300` from the Next.js dev server; production embeds the
-static `packages/app/out/` export. The crate is deliberately independent from
+static `packages/apps/web/out/` export. The crate is deliberately independent from
 the backend Cargo workspace so routine backend checks do not compile the large
 WebView dependency graph. Its restrictive CSP allows local application assets
 and Tauri IPC only.
