@@ -57,9 +57,15 @@ useChat()  ── state: activeId, messages{convId → Message[]}
         └──▶ Composer     (sendMessage → append + sort)
 ```
 
-Frontend state is in-memory React state seeded once from static data. The
-backend persists the same shape to SQLite and exposes it over `/api`; the
-frontend does not call the API yet (static export has no runtime fetch).
+Frontend state is React state seeded from static data and upgraded to the
+backend on mount: `src/lib/api.ts` resolves the base URL
+(`NEXT_PUBLIC_CHAT_API_URL`, `http://localhost:8080` in development, disabled
+otherwise), `useChat` fetches `/api/bootstrap` + per-conversation messages and
+posts new messages via `POST` (optimistic local echo swapped for the server
+copy). When the backend is unreachable the app silently stays on seed data —
+the static Pages deployment needs no backend. Calls layer on top via
+`src/lib/signaling.ts` (`/api/ws`), `src/lib/webrtc.ts` (mesh peer
+connections) and `useCall`/`CallPanel`.
 
 ## Key flows
 

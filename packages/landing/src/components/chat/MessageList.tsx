@@ -1,14 +1,17 @@
 'use client';
 
 import { useEffect, useMemo, useRef, type FC } from 'react';
+import { PiPhone } from 'react-icons/pi';
 import Avatar from '@/components/chat/Avatar';
 import { channelById, dmById, userById } from '@/data/workspace';
 import { formatClock, formatDayLabel } from '@/lib/time';
 import type { ChatState } from '@/lib/useChat';
+import type { CallState } from '@/lib/useCall';
 import type { Message } from '@/lib/types';
 
 interface MessageListProps {
   state: ChatState;
+  call?: CallState;
 }
 
 interface DayGroup {
@@ -37,7 +40,7 @@ const conversationTopic = (state: ChatState): string | undefined => {
   return dm ? `Direct message with ${userById(dm.userId).name}` : undefined;
 };
 
-const MessageList: FC<MessageListProps> = ({ state }) => {
+const MessageList: FC<MessageListProps> = ({ state, call }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const messages = useMemo(
     () => state.messages[state.activeId] ?? [],
@@ -69,6 +72,15 @@ const MessageList: FC<MessageListProps> = ({ state }) => {
         </h1>
         {topic ? (
           <p className="text-base-content/50 truncate text-sm">{topic}</p>
+        ) : null}
+        {call?.available && !call.call ? (
+          <button
+            type="button"
+            onClick={() => void call.startCall()}
+            className="btn btn-ghost btn-sm ml-auto gap-1.5"
+            aria-label="Start huddle">
+            <PiPhone className="h-4 w-4" /> Huddle
+          </button>
         ) : null}
       </header>
 

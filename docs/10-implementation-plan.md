@@ -26,8 +26,10 @@
 
 ## In progress / next
 
-- [ ] **Frontend ↔ backend wiring** — `useChat`/api client fetching
-      `/api/bootstrap` + messages, posting via `POST`, `NEXT_PUBLIC_CHAT_API_URL`
+- [x] **Frontend ↔ backend wiring** — `src/lib/api.ts` REST client,
+      `useChat` loads `/api/bootstrap` + messages and posts via `POST`
+      (optimistic echo swapped for the server copy), seed fallback when the
+      backend is unreachable; `NEXT_PUBLIC_CHAT_API_URL` override
 - [ ] **Persistence (frontend fallback)** — localStorage/IndexedDB for the
       purely-static Pages deployment path
 - [ ] **Auth** — single-user token or accounts before multi-user use
@@ -40,8 +42,10 @@
 - [ ] **Keyboard shortcuts** — quick-switcher (Ctrl+K), up-arrow edit
 - [ ] **E2E spec suite** — Playwright tests beyond the screenshot smoke
 - [ ] **PWA manifest** — installable offline app shell
-- [ ] **WebRTC client** — browser peer connections (mesh) driven by the
-      signaling protocol; call UI (join/leave, participant list, mute)
+- [x] **WebRTC client** — `src/lib/signaling.ts` socket wrapper,
+      `src/lib/webrtc.ts` mesh `MeshManager` (deterministic offerer =
+      existing participant), `useCall` hook, `CallPanel` UI with
+      mute/camera/leave controls
 - [ ] **Group-call scalability** — SFU (LiveKit/mediasoup) if mesh exceeds
       ~4–6 participants
 - [ ] **Call history** — persist call events alongside messages

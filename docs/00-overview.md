@@ -11,8 +11,10 @@ with them.
 The product has two halves: `packages/landing` is a Next.js 16 static export
 deployed to GitHub Pages, and `crates/` is a Rust backend (axum + SQLite)
 that serves a JSON API mirroring the same seed workspace and can host the
-static export. All frontend state still lives in the browser by default;
-there is no account system or real-time sync yet.
+static export. The frontend calls the API automatically when one is
+reachable (`NEXT_PUBLIC_CHAT_API_URL`, or `localhost:8080` in development)
+and falls back to seed data otherwise. Calls run over WebRTC mesh signaled
+through `/api/ws`; there is no account system yet.
 
 ## Scope (current)
 
@@ -25,8 +27,9 @@ there is no account system or real-time sync yet.
 ## Non-goals (for now)
 
 - Real accounts, authentication, or multi-user sync
-- Message persistence beyond the session (the Rust backend persists to
-  SQLite; the static frontend does not yet call it)
+- Message persistence beyond the session in the purely-static deployment
+  (the Rust backend persists to SQLite and the frontend syncs to it when
+  reachable)
 - Threads, reactions, file uploads, search, notifications
 - WebSockets / real-time delivery
 
