@@ -48,11 +48,11 @@ jobs:
           - name: macOS Apple Silicon
             os: macos-latest
             rust_target: aarch64-apple-darwin
-            args: --target aarch64-apple-darwin
+            args: --target aarch64-apple-darwin --bundles dmg
           - name: macOS Intel
             os: macos-latest
             rust_target: x86_64-apple-darwin
-            args: --target x86_64-apple-darwin
+            args: --target x86_64-apple-darwin --bundles dmg
           - name: Linux x64
             os: ubuntu-22.04
             rust_target: ""
