@@ -23,7 +23,7 @@ demo/GitHub Pages site.
 | `packages/landing/src/data`            | Seed workspace: users, channels, DMs, messages                  |
 | `packages/landing/src/lib`             | Types, time formatting, `useChat` state hook                    |
 | `.github/workflows/ci.yaml`            | CI: Rust quality + frontend checks + Pages deployment           |
-| `.github/workflows/release.yaml`       | Native desktop/mobile builds + GitHub Releases                  |
+| `.github/workflows/ci-release.yaml`    | Native desktop/mobile builds + GitHub Releases                  |
 
 ## Commands
 

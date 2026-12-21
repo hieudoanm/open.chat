@@ -106,7 +106,7 @@ independent Cargo workspace so backend `cargo * --workspace` commands do not
 build the desktop dependency tree.
 
 Generated Android and iOS projects live under `packages/apps/web/src-tauri/gen`.
-`.github/workflows/release.yaml` builds macOS, Linux, Windows, Android and iOS
+`.github/workflows/ci-release.yaml` builds macOS, Linux, Windows, Android and iOS
 packages and uploads them to a GitHub release when manually dispatched or when
 an `app-v<version>` tag is pushed. See `docs/11-deployment.md` for the release
 and signing-secret model.

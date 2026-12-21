@@ -26,7 +26,7 @@ fully static HTML/CSS/JS. Production `basePath`/`assetPrefix` are
 ## Release model
 
 The landing site is a rolling deploy on every `master` push. Native application
-releases are built by `.github/workflows/release.yaml`, either manually with
+releases are built by `.github/workflows/ci-release.yaml`, either manually with
 **Run workflow** or by pushing a tag named `app-v<version>`. The tag must match
 `packages/apps/web/src-tauri/tauri.conf.json`; for version `0.1.0` the tag is
 `app-v0.1.0`.

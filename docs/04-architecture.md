@@ -37,7 +37,7 @@ WebView dependency graph. Its restrictive CSP allows local application assets
 and Tauri IPC only.
 
 The generated Android Gradle project and Apple Xcode project are committed in
-`src-tauri/gen/android` and `src-tauri/gen/apple`. `.github/workflows/release.yaml`
+`src-tauri/gen/android` and `src-tauri/gen/apple`. `.github/workflows/ci-release.yaml`
 builds them alongside the macOS, Linux and Windows desktop bundles and uploads
 the artifacts to GitHub Releases.
 
