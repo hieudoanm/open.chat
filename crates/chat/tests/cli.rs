@@ -36,7 +36,10 @@ fn version_prints_version() {
     for flag in ["--version", "-V"] {
         let output = chat(&[flag]);
         assert!(output.status.success());
-        assert_eq!(stdout(&output).trim(), format!("chat {}", env!("CARGO_PKG_VERSION")));
+        assert_eq!(
+            stdout(&output).trim(),
+            format!("chat {}", env!("CARGO_PKG_VERSION"))
+        );
     }
 }
 
