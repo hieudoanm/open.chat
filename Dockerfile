@@ -8,7 +8,7 @@ COPY crates ./crates
 RUN cargo build --release -p chat --locked
 
 # ---- Static Next.js export (product frontend) ----
-FROM node:26-bookworm-slim AS frontend
+FROM node:26.15.1-bookworm-slim AS frontend
 RUN corepack enable
 WORKDIR /src
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
