@@ -18,7 +18,7 @@ repository = "https://github.com/hieudoanm/open.chat"
 chat-core = { path = "crates/chat-core" }
 chat-store = { path = "crates/chat-store" }
 axum = { version = "=0.8.9", features = ["ws"] }
-tokio = { version = "=1.54.2", features = ["full"] }
+tokio = { version = "=1.55.0", features = ["full"] }
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = "=1.0.157"
 rusqlite = { version = "=0.44.0", features = ["bundled"] }
