@@ -43,7 +43,7 @@ export const DOWNLOADS: DownloadPlatform[] = [
     formats: ['.dmg'],
     href: null,
     status: 'coming-soon',
-    note: 'Built with the Tauri desktop shell in packages/apps/web.',
+    note: 'Built with the Tauri desktop shell in packages/apps/desktop/tauri.',
   },
   {
     id: 'windows',
@@ -71,7 +71,7 @@ export const DOWNLOADS: DownloadPlatform[] = [
     formats: ['.apk'],
     href: null,
     status: 'coming-soon',
-    note: 'Tauri Android project scaffolded under packages/apps/web/src-tauri/gen.',
+    note: 'Tauri Android project scaffolded under packages/apps/desktop/tauri/src-tauri/gen.',
   },
   {
     id: 'ios',
@@ -81,6 +81,6 @@ export const DOWNLOADS: DownloadPlatform[] = [
     formats: ['App Store'],
     href: null,
     status: 'coming-soon',
-    note: 'Tauri iOS project scaffolded under packages/apps/web/src-tauri/gen.',
+    note: 'Tauri iOS project scaffolded under packages/apps/desktop/tauri/src-tauri/gen.',
   },
 ];

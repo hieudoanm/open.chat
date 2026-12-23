@@ -11,12 +11,12 @@ trademarks.
   (SQLite + seed), `chat-server` (axum JSON API + optional static hosting),
   and `chat` (thin binary). `cargo run -p chat -- serve` starts the API on
   `:8080`.
-- `packages/apps/web` (`@open-chat/app`) — the richer self-hostable product
+- `packages/apps/desktop/tauri` (`@open-chat/app`) — the richer self-hostable product
   frontend: channels, direct messages, threads, reactions, pins, saved items,
   workspace search, import/export, responsive navigation and light/dark themes.
   It is currently local-first and persists workspace state in browser/webview
   `localStorage` so it can be evaluated as a static export.
-- `packages/apps/web/src-tauri` — Tauri desktop/mobile shell for the product
+- `packages/apps/desktop/tauri/src-tauri` — Tauri desktop/mobile shell for the product
   frontend. It uses the Next.js dev server in development and embeds the static
   `out/` export in production bundles.
 - `packages/landing` (`@open-chat/landing`) — lightweight static demo and
@@ -45,7 +45,7 @@ Useful package-scoped commands:
 
 ```bash
 pnpm --filter @open-chat/app dev       # product frontend on :3300
-pnpm --filter @open-chat/app build     # static export to packages/apps/web/out
+pnpm --filter @open-chat/app build     # static export to packages/apps/desktop/tauri/out
 pnpm --filter @open-chat/app dev:desktop
 pnpm --filter @open-chat/app build:desktop
 pnpm --filter @open-chat/landing dev   # landing/demo on :3000
@@ -60,7 +60,7 @@ cargo run -p chat -- serve
 ```
 
 `CHAT_DB` selects the SQLite file and `CHAT_STATIC_DIR` points the server at a
-built static frontend. The richer `packages/apps/web` frontend is intentionally
+built static frontend. The richer `packages/apps/desktop/tauri` frontend is intentionally
 local-first in the current frontend milestone; wiring it to the Rust API is a
 separate integration step.
 
@@ -71,13 +71,13 @@ pnpm install
 pnpm --filter @open-chat/app build
 ```
 
-Then serve `packages/apps/web/out` with any static web server. Workspace data lives
+Then serve `packages/apps/desktop/tauri/out` with any static web server. Workspace data lives
 in each browser's local storage and can be exported or restored as JSON from
 workspace settings.
 
 ### Container / Kubernetes
 
-A multi-stage `Dockerfile` bundles the `chat` binary with the `packages/apps/web`
+A multi-stage `Dockerfile` bundles the `chat` binary with the `packages/apps/desktop/tauri`
 static export into one image:
 
 ```bash
@@ -99,13 +99,13 @@ pnpm dev:desktop
 ```
 
 `pnpm dev:desktop` starts the Next.js development server on `:3300` and opens
-the native window. `pnpm build:desktop` first creates `packages/apps/web/out` and
+the native window. `pnpm build:desktop` first creates `packages/apps/desktop/tauri/out` and
 then compiles/bundles the desktop application under
-`packages/apps/web/src-tauri/target/release`. The Rust crate in `src-tauri` is an
+`packages/apps/desktop/tauri/src-tauri/target/release`. The Rust crate in `src-tauri` is an
 independent Cargo workspace so backend `cargo * --workspace` commands do not
 build the desktop dependency tree.
 
-Generated Android and iOS projects live under `packages/apps/web/src-tauri/gen`.
+Generated Android and iOS projects live under `packages/apps/desktop/tauri/src-tauri/gen`.
 `.github/workflows/ci-release.yaml` builds macOS, Linux, Windows, Android and iOS
 packages and uploads them to a GitHub release when manually dispatched or when
 an `app-v<version>` tag is pushed. See `docs/11-deployment.md` for the release

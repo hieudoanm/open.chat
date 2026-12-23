@@ -1,7 +1,7 @@
 // e2e/screenshots.mjs — capture the static export with Playwright/Chromium.
 //
 // Usage:
-//   pnpm build                                   # refresh packages/apps/web/out
+//   pnpm build                                   # refresh packages/apps/desktop/tauri/out
 //   python3 -m http.server 3400 -d out &          # or any static server
 //   pnpm e2e:screenshots                          # BASE_URL to override
 //

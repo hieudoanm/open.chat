@@ -1,29 +1,29 @@
 # AGENTS.md — open.chat
 
 Open Chat is a self-hosted team chat monorepo. The backend is Rust + axum +
-SQLite (`crates/`). The richer product frontend is `packages/apps/web`, currently a
+SQLite (`crates/`). The richer product frontend is `packages/apps/desktop/tauri`, currently a
 local-first Next.js static export. `packages/landing` is the lightweight static
 demo/GitHub Pages site.
 
 ## Structure
 
-| Path                                   | Contents                                                        |
-| -------------------------------------- | --------------------------------------------------------------- |
-| `crates/chat-core`                     | Shared domain models, request types, constants (camelCase JSON) |
-| `crates/chat-store`                    | SQLite schema, seed data, repositories                          |
-| `crates/chat-server`                   | axum router, handlers, CORS, static hosting                     |
-| `crates/chat`                          | Thin `chat` executable; argument/env parsing only               |
-| `packages/apps/web`                    | `@open-chat/app` — richer self-hostable product frontend        |
-| `packages/apps/web/src-tauri`          | Tauri native shell crate/config; independent Cargo workspace    |
-| `packages/apps/web/src/components`     | Workspace shell, sidebar, message list, composer and dialogs    |
-| `packages/apps/web/src/lib`            | Types, pure chat helpers, seed data and `useChat` state hook    |
-| `packages/landing`                     | `@open-chat/landing` — lightweight static demo → GitHub Pages   |
-| `packages/landing/src/app`             | App Router routes, metadata, global Tailwind/daisyUI styles     |
-| `packages/landing/src/components/chat` | Sidebar, message list, composer, avatars (client components)    |
-| `packages/landing/src/data`            | Seed workspace: users, channels, DMs, messages                  |
-| `packages/landing/src/lib`             | Types, time formatting, `useChat` state hook                    |
-| `.github/workflows/ci.yaml`            | CI: Rust quality + frontend checks + Pages deployment           |
-| `.github/workflows/ci-release.yaml`    | Native desktop/mobile builds + GitHub Releases                  |
+| Path                                         | Contents                                                        |
+| -------------------------------------------- | --------------------------------------------------------------- |
+| `crates/chat-core`                           | Shared domain models, request types, constants (camelCase JSON) |
+| `crates/chat-store`                          | SQLite schema, seed data, repositories                          |
+| `crates/chat-server`                         | axum router, handlers, CORS, static hosting                     |
+| `crates/chat`                                | Thin `chat` executable; argument/env parsing only               |
+| `packages/apps/desktop/tauri`                | `@open-chat/app` — richer self-hostable product frontend        |
+| `packages/apps/desktop/tauri/src-tauri`      | Tauri native shell crate/config; independent Cargo workspace    |
+| `packages/apps/desktop/tauri/src/components` | Workspace shell, sidebar, message list, composer and dialogs    |
+| `packages/apps/desktop/tauri/src/lib`        | Types, pure chat helpers, seed data and `useChat` state hook    |
+| `packages/landing`                           | `@open-chat/landing` — lightweight static demo → GitHub Pages   |
+| `packages/landing/src/app`                   | App Router routes, metadata, global Tailwind/daisyUI styles     |
+| `packages/landing/src/components/chat`       | Sidebar, message list, composer, avatars (client components)    |
+| `packages/landing/src/data`                  | Seed workspace: users, channels, DMs, messages                  |
+| `packages/landing/src/lib`                   | Types, time formatting, `useChat` state hook                    |
+| `.github/workflows/ci.yaml`                  | CI: Rust quality + frontend checks + Pages deployment           |
+| `.github/workflows/ci-release.yaml`          | Native desktop/mobile builds + GitHub Releases                  |
 
 ## Commands
 
@@ -54,10 +54,10 @@ serve the UI alongside the API.
 - pnpm workspace + Turborepo; JS packages scoped `@open-chat/*`.
 - Both frontend packages are **static exports**. Do not add Next.js API routes
   or server runtime inside `packages/*`; all HTTP belongs in `crates/`.
-- `packages/apps/web` currently persists state in browser/webview `localStorage`
+- `packages/apps/desktop/tauri` currently persists state in browser/webview `localStorage`
   and must keep working without network access until frontend/backend
   integration is an explicit task. Preserve its local-first behavior and
-  hydration loading gate. `packages/apps/web/src-tauri` is an independent Cargo
+  hydration loading gate. `packages/apps/desktop/tauri/src-tauri` is an independent Cargo
   workspace; do not add it to the backend workspace unless the compile-time
   cost is explicitly accepted.
 - `packages/landing` is the lightweight demo. No client-side network fetching
@@ -75,7 +75,7 @@ serve the UI alongside the API.
   sync with frontend seed data.
 - Vitest unit tests with enforced 80% coverage thresholds in
   `packages/landing`; add meaningful tests for product behavior in
-  `packages/apps/web`.
+  `packages/apps/desktop/tauri`.
 - Conventional Commits (commitlint); husky + lint-staged on commit.
 - Renovate pinned ranges (`renovate.json`).
 
@@ -91,7 +91,7 @@ copy Slack code, copy, icons or trade dress — the UI must remain original.
 - For backend changes, additionally run `cargo fmt --all -- --check`,
   `cargo clippy --workspace --all-targets -- -D warnings` and
   `cargo test --workspace`.
-- `packages/apps/web/out/` and `packages/landing/out/` are generated successfully.
+- `packages/apps/desktop/tauri/out/` and `packages/landing/out/` are generated successfully.
 - For desktop shell changes, run `cargo check`, `cargo fmt --check` and
-  `cargo clippy -- -D warnings` inside `packages/apps/web/src-tauri`.
+  `cargo clippy -- -D warnings` inside `packages/apps/desktop/tauri/src-tauri`.
 - Update documentation when structure, commands or behavior change.

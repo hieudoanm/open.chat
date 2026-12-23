@@ -29,7 +29,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          version="$(node -p "require('./packages/apps/web/src-tauri/tauri.conf.json').version")"
+          version="$(node -p "require('./packages/apps/desktop/tauri/src-tauri/tauri.conf.json').version")"
           tag="app-v${version}"
           if [[ "${EVENT_NAME}" == "push" && "${GITHUB_REF_NAME}" != "${tag}" ]]; then
             echo "Tag ${GITHUB_REF_NAME} does not match tauri.conf.json version ${version}; expected ${tag}." >&2
@@ -87,7 +87,7 @@ jobs:
         uses: Swatinem/rust-cache@v2.9.3
         with:
           cache-on-failure: true
-          workspaces: packages/apps/web/src-tauri -> target
+          workspaces: packages/apps/desktop/tauri/src-tauri -> target
 
       - name: Install Linux system dependencies
         if: matrix.os == 'ubuntu-22.04'
@@ -157,7 +157,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          projectPath: packages/apps/web
+          projectPath: packages/apps/desktop/tauri
           tagName: ${{ needs.release-version.outputs.tag }}
           releaseName: OpenChat v__VERSION__
           releaseBody: See the assets below for desktop and mobile downloads.
@@ -200,7 +200,7 @@ jobs:
         uses: Swatinem/rust-cache@v2.9.3
         with:
           cache-on-failure: true
-          workspaces: packages/apps/web/src-tauri -> target
+          workspaces: packages/apps/desktop/tauri/src-tauri -> target
 
       - name: Set up JDK
         uses: actions/setup-java@v6.3.0
@@ -232,7 +232,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Configure Android signing
-        working-directory: packages/apps/web/src-tauri/gen/android
+        working-directory: packages/apps/desktop/tauri/src-tauri/gen/android
         env:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_BASE64: ${{ secrets.ANDROID_KEY_BASE64 }}
@@ -269,7 +269,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
         with:
-          projectPath: packages/apps/web
+          projectPath: packages/apps/desktop/tauri
           tagName: ${{ needs.release-version.outputs.tag }}
           releaseName: OpenChat v__VERSION__
           releaseBody: See the assets below for desktop and mobile downloads.
@@ -318,7 +318,7 @@ jobs:
         uses: Swatinem/rust-cache@v2.9.3
         with:
           cache-on-failure: true
-          workspaces: packages/apps/web/src-tauri -> target
+          workspaces: packages/apps/desktop/tauri/src-tauri -> target
 
       - name: Install iOS build tools
         run: |
@@ -405,7 +405,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          projectPath: packages/apps/web
+          projectPath: packages/apps/desktop/tauri
           tagName: ${{ needs.release-version.outputs.tag }}
           releaseName: OpenChat v__VERSION__
           releaseBody: See the assets below for desktop and mobile downloads.
