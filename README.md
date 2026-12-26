@@ -5,6 +5,14 @@ chat tools. It includes a Rust self-hosting backend and a rich Slack-style
 product frontend, implemented from scratch without proprietary code, assets or
 trademarks.
 
+## Screenshots
+
+![OpenChat demo — switching channels, posting messages and direct messages](assets/demo/chat-demo.gif)
+
+| Desktop                                                                                                                                                                                                                                                 | Mobile                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="packages/landing/screenshots/desktop/02-dark.png"><img alt="OpenChat desktop — channels, message history and composer" src="packages/landing/screenshots/desktop/01-light.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="packages/landing/screenshots/mobile/02-dark.png"><img alt="OpenChat mobile" src="packages/landing/screenshots/mobile/01-light.png"></picture> |
+
 ## Structure
 
 - `crates/` — Rust backend: `chat-core` (domain types), `chat-store`
