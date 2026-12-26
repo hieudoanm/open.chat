@@ -5,28 +5,30 @@ permissions:
 
 on:
   push:
-    branches: ["master"]
+    branches: ['master']
     paths:
-      - "packages/landing/**"
-      - ".github/workflows/ci-landing.yaml"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - "turbo.json"
-      - "package.json"
-      - "assets/**"
+      - 'packages/landing/**'
+      - '.github/workflows/ci-landing.yaml'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'turbo.json'
+      - 'package.json'
+      - 'assets/**'
   pull_request:
     paths:
-      - "packages/landing/**"
-      - ".github/workflows/ci-landing.yaml"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - "turbo.json"
-      - "package.json"
-      - "assets/**"
+      - 'packages/landing/**'
+      - '.github/workflows/ci-landing.yaml'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'turbo.json'
+      - 'package.json'
+      - 'assets/**'
   workflow_dispatch:
 
 concurrency:
-  group: ci-landing-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group:
+    ci-landing-${{ github.workflow }}-${{ github.event.pull_request.number ||
+    github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -62,7 +64,7 @@ jobs:
 
       - name: Test landing with coverage
         working-directory: packages/landing
-        run: pnpm run test
+        run: pnpm run test:coverage
 
       - name: Build landing static export
         working-directory: packages/landing
