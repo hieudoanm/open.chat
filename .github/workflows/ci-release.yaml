@@ -174,11 +174,10 @@ jobs:
           armv7-linux-androideabi --target i686-linux-android --target
           x86_64-linux-android
 
-      - name: Set up JDK
-        uses: actions/setup-java@v6.3.0
+      - name: Set up java via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          java-version: '25.0.5+100000002.0.LTS'
-          distribution: temurin
+          install: 'java'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4.0.4
