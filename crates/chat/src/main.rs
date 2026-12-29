@@ -1,6 +1,8 @@
 //! Thin `chat` executable. Product behavior lives in the library crates so it
 //! can be embedded, tested and reused independently of command-line parsing.
 
+mod figlet;
+
 const USAGE: &str = "\
 Open Chat — self-hosted team chat
 
@@ -35,6 +37,7 @@ fn serve_config(env: impl Fn(&str) -> Option<String>) -> ServeConfig {
 
 #[tokio::main]
 async fn main() {
+    eprintln!("{}", figlet::self_banner());
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|arg| arg == "--help" || arg == "-h") {
         println!("{USAGE}");
