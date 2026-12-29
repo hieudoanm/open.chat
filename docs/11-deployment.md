@@ -12,24 +12,23 @@
 
 ## Output
 
-`next build` with `output: 'export'` produces `packages/landing/out/` —
-fully static HTML/CSS/JS. Production `basePath`/`assetPrefix` are
-`/open.chat`, so the site serves at
-`https://hieudoanm.github.io/open.chat/`.
+`next build` with `output: 'export'` produces `packages/landing/out/` — fully
+static HTML/CSS/JS. Production `basePath`/`assetPrefix` are `/open.chat`, so the
+site serves at `https://hieudoanm.github.io/open.chat/`.
 
 ## Prerequisites (one-time, repo settings)
 
 - GitHub Pages source: **GitHub Actions** (Settings → Pages)
-- Workflow permissions already declared (`pages: write`, `id-token: write`)
-  on the deploy job
+- Workflow permissions already declared (`pages: write`, `id-token: write`) on
+  the deploy job
 
 ## Release model
 
 The landing site is a rolling deploy on every `master` push. Native application
 releases are built by `.github/workflows/ci-release.yaml`, either manually with
 **Run workflow** or by pushing a tag named `app-v<version>`. The tag must match
-`packages/apps/desktop/tauri/src-tauri/tauri.conf.json`; for version `0.1.0` the tag is
-`app-v0.1.0`.
+`packages/apps/cross/tauri/src-tauri/tauri.conf.json`; for version `0.1.0` the
+tag is `app-v0.1.0`.
 
 The release workflow builds:
 
@@ -44,8 +43,8 @@ named `OpenChat v<version>`.
 
 ## Desktop and mobile applications
 
-The product frontend also has a Tauri shell in `packages/apps/desktop/tauri/src-tauri`. Local
-desktop development uses:
+The product frontend also has a Tauri shell in
+`packages/apps/cross/tauri/src-tauri`. Local desktop development uses:
 
 ```bash
 pnpm dev:desktop
@@ -58,22 +57,22 @@ pnpm build:desktop
 ```
 
 The command runs the static Next.js export first, then compiles and bundles
-under `packages/apps/desktop/tauri/src-tauri/target/release`.
+under `packages/apps/cross/tauri/src-tauri/target/release`.
 
 The generated mobile projects are committed at `src-tauri/gen/apple` (Xcode
 project + Podfile) and `src-tauri/gen/android` (Gradle project). Building them
-locally requires the platform toolchains: Xcode and the `aarch64-apple-ios`
-Rust target for iOS, plus the Android SDK, Android platform `android-37.0`,
+locally requires the platform toolchains: Xcode and the `aarch64-apple-ios` Rust
+target for iOS, plus the Android SDK, Android platform `android-37.0`,
 build-tools `37.0.0`, NDK r29 and the four Android Rust targets for Android.
 
 ## Native signing secrets
 
 The workflow is intentionally usable before signing credentials are configured.
 Without secrets it still verifies every platform, but macOS uses ad-hoc signing,
-Windows installers are unsigned, Android APKs/AABs are unsigned, and the iOS
-IPA is unsigned. Linux packages do not use an equivalent platform signing
-scheme. Unsigned mobile packages are not directly installable on consumer
-devices; they primarily prove the build and can be resigned later.
+Windows installers are unsigned, Android APKs/AABs are unsigned, and the iOS IPA
+is unsigned. Linux packages do not use an equivalent platform signing scheme.
+Unsigned mobile packages are not directly installable on consumer devices; they
+primarily prove the build and can be resigned later.
 
 For production-signable mobile artifacts and trusted desktop installers,
 configure these repository secrets:
@@ -100,10 +99,10 @@ later if needed.
 
 The root `Dockerfile` builds a single self-contained image: the Rust `chat`
 binary (API + WebSocket signaling + static file fallback) plus the
-`packages/apps/desktop/tauri` static export. Multi-stage build — `rust:1-bookworm` compiles
-`chat --release`, `node:26-bookworm-slim` produces `packages/apps/desktop/tauri/out`, and a
-`debian:bookworm-slim` runtime runs as the non-root `openchat` user (uid/gid
-10001).
+`packages/apps/cross/tauri` static export. Multi-stage build — `rust:1-bookworm`
+compiles `chat --release`, `node:26-bookworm-slim` produces
+`packages/apps/cross/tauri/out`, and a `debian:bookworm-slim` runtime runs as
+the non-root `openchat` user (uid/gid 10001).
 
 ```bash
 docker build -t open-chat:local .
@@ -118,9 +117,9 @@ docker compose up -d --build
 ```
 
 The server listens on `:8080` and serves the API, `/api/ws` signaling, and the
-product frontend from `CHAT_STATIC_DIR=/opt/open-chat/web`. Workspace data
-lives in SQLite at `CHAT_DB=/data/chat.db` on the mounted volume — back up the
-volume to preserve messages.
+product frontend from `CHAT_STATIC_DIR=/opt/open-chat/web`. Workspace data lives
+in SQLite at `CHAT_DB=/data/chat.db` on the mounted volume — back up the volume
+to preserve messages.
 
 ## Kubernetes
 

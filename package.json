@@ -21,8 +21,8 @@
     "typecheck": "turbo run typecheck",
     "format": "turbo run format",
     "prepare": "husky || true",
-    "dev:desktop": "pnpm --filter @open-chat/app dev:desktop",
-    "build:desktop": "pnpm --filter @open-chat/app build:desktop"
+    "dev:desktop": "pnpm --filter @open-chat/tauri dev:desktop",
+    "build:desktop": "pnpm --filter @open-chat/tauri build:desktop"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
