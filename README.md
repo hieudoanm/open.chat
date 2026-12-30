@@ -13,51 +13,6 @@ trademarks.
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/demo/screenshots/desktop-dark.png"><img alt="OpenChat desktop — channels, message history and composer" src="assets/demo/screenshots/desktop-light.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/demo/screenshots/mobile-dark.png"><img alt="OpenChat mobile" src="assets/demo/screenshots/mobile-light.png"></picture> |
 
-## Structure
-
-- `crates/` — Rust backend: `chat-core` (domain types), `chat-store` (SQLite +
-  seed), `chat-server` (axum JSON API + optional static hosting), and `chat`
-  (thin binary). `cargo run -p chat -- serve` starts the API on `:8080`.
-- `packages/apps/cross/tauri` (`@open-chat/tauri`) — the richer self-hostable
-  product frontend: channels, direct messages, threads, reactions, pins, saved
-  items, workspace search, import/export, responsive navigation and light/dark
-  themes. It is currently local-first and persists workspace state in
-  browser/webview `localStorage` so it can be evaluated as a static export.
-- `packages/apps/cross/tauri/src-tauri` — Tauri desktop/mobile shell for the
-  product frontend. It uses the Next.js dev server in development and embeds the
-  static `out/` export in production bundles.
-- `packages/landing` (`@open-chat/landing`) — lightweight static demo and GitHub
-  Pages site (`basePath: "/open.chat"` in production).
-
-## Commands
-
-```bash
-pnpm install
-pnpm dev            # turbo dev — landing on :3000 and product app on :3300
-pnpm build          # turbo build — static exports for both packages
-pnpm typecheck
-pnpm lint
-pnpm test
-pnpm format
-pnpm dev:desktop     # Tauri shell + Next.js dev server
-pnpm build:desktop   # static export + native desktop bundle
-
-cargo fmt --all
-cargo test --workspace
-cargo clippy --workspace --all-targets -- -D warnings
-cargo run -p chat -- serve   # API on :8080 (CHAT_DB, CHAT_STATIC_DIR)
-```
-
-Useful package-scoped commands:
-
-```bash
-pnpm --filter @open-chat/tauri dev       # product frontend on :3300
-pnpm --filter @open-chat/tauri build     # static export to packages/apps/cross/tauri/out
-pnpm --filter @open-chat/tauri dev:desktop
-pnpm --filter @open-chat/tauri build:desktop
-pnpm --filter @open-chat/landing dev   # landing/demo on :3000
-```
-
 ## Self-hosting
 
 The Rust API can be run with:
@@ -117,10 +72,3 @@ Generated Android and iOS projects live under
 builds macOS, Linux, Windows, Android and iOS packages and uploads them to a
 GitHub release when manually dispatched or when an `app-v<version>` tag is
 pushed. See `docs/11-deployment.md` for the release and signing-secret model.
-
-## Validation
-
-`pnpm typecheck && pnpm lint && pnpm test && pnpm build` from the repository
-root, plus `cargo fmt --all -- --check`,
-`cargo clippy --workspace --all-targets -- -D warnings` and
-`cargo test --workspace` for backend changes.
