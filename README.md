@@ -30,7 +30,7 @@ To evaluate the product frontend as a static app:
 
 ```bash
 pnpm install
-pnpm --filter @open-chat/tauri build
+pnpm --filter @open.chat/tauri build
 ```
 
 Then serve `packages/apps/cross/tauri/out` with any static web server. Workspace

@@ -1,4 +1,4 @@
-# @open-chat/landing
+# @open.chat/landing
 
 Next.js 16 App Router static export + Tailwind CSS v4 + daisyUI 5. A clean-room
 team chat app — channels, direct messages, message history, and a composer —

@@ -1,5 +1,5 @@
 {
-  "name": "@open-chat/workspace",
+  "name": "@open.chat/workspace",
   "version": "0.0.1",
   "private": true,
   "description": "Open Chat monorepo",
@@ -21,8 +21,8 @@
     "typecheck": "turbo run typecheck",
     "format": "turbo run format",
     "prepare": "husky || true",
-    "dev:desktop": "pnpm --filter @open-chat/tauri dev:desktop",
-    "build:desktop": "pnpm --filter @open-chat/tauri build:desktop"
+    "dev:desktop": "pnpm --filter @open.chat/tauri dev:desktop",
+    "build:desktop": "pnpm --filter @open.chat/tauri build:desktop"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",

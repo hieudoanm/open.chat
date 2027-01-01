@@ -10,7 +10,7 @@ pnpm typecheck               # tsc --noEmit
 pnpm lint                    # eslint
 pnpm test                    # vitest + coverage (80% thresholds)
 pnpm format                  # prettier --write
-pnpm --filter @open-chat/landing e2e:screenshots   # Playwright smoke shot
+pnpm --filter @open.chat/landing e2e:screenshots   # Playwright smoke shot
 
 ./assets/svg-to-png.sh       # branding SVG -> PNG
 ./assets/sync-assets.sh      # branding -> packages/landing/public/

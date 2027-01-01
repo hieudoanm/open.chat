@@ -12,10 +12,10 @@ open.chat/
 │   └── chat/                      # thin `chat` executable
 ├── package.json / pnpm-workspace.yaml / turbo.json   # JS workspace root
 ├── packages/
-│   ├── app/                      # @open-chat/tauri — richer product frontend
+│   ├── app/                      # @open.chat/tauri — richer product frontend
 │   │   ├── src/                  # workspace UI, domain helpers and tests
 │   │   └── src-tauri/            # Tauri native shell (independent Cargo workspace)
-│   └── landing/                  # @open-chat/landing — lightweight demo site
+│   └── landing/                  # @open.chat/landing — lightweight demo site
 │       ├── src/app/              # routes, layout, globals.css, sitemap
 │       ├── src/components/chat/  # ChatApp, Sidebar, MessageList, Composer, Avatar
 │       ├── src/data/workspace.ts # seed workspace + lookup helpers

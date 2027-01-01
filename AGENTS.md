@@ -13,11 +13,11 @@ lightweight static demo/GitHub Pages site.
 | `crates/chat-store`                        | SQLite schema, seed data, repositories                          |
 | `crates/chat-server`                       | axum router, handlers, CORS, static hosting                     |
 | `crates/chat`                              | Thin `chat` executable; argument/env parsing only               |
-| `packages/apps/cross/tauri`                | `@open-chat/tauri` — richer self-hostable product frontend      |
+| `packages/apps/cross/tauri`                | `@open.chat/tauri` — richer self-hostable product frontend      |
 | `packages/apps/cross/tauri/src-tauri`      | Tauri native shell crate/config; independent Cargo workspace    |
 | `packages/apps/cross/tauri/src/components` | Workspace shell, sidebar, message list, composer and dialogs    |
 | `packages/apps/cross/tauri/src/lib`        | Types, pure chat helpers, seed data and `useChat` state hook    |
-| `packages/landing`                         | `@open-chat/landing` — lightweight static demo → GitHub Pages   |
+| `packages/landing`                         | `@open.chat/landing` — lightweight static demo → GitHub Pages   |
 | `packages/landing/src/app`                 | App Router routes, metadata, global Tailwind/daisyUI styles     |
 | `packages/landing/src/components/chat`     | Sidebar, message list, composer, avatars (client components)    |
 | `packages/landing/src/data`                | Seed workspace: users, channels, DMs, messages                  |

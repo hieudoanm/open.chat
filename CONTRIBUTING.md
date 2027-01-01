@@ -6,12 +6,11 @@ Thanks for contributing to Open Chat — a clean-room, open-source team chat app
 
 - `packages/landing` — Next.js static-export application deployed to GitHub
   Pages; the entire product lives here.
-- `packages/landing/src/data` — seed workspace (users, channels, DMs,
-  messages).
-- `packages/landing/src/components/chat` — sidebar, message list, composer,
-  and avatar components.
-- `packages/landing/src/lib` — domain types, time formatting, and the
-  `useChat` state hook.
+- `packages/landing/src/data` — seed workspace (users, channels, DMs, messages).
+- `packages/landing/src/components/chat` — sidebar, message list, composer, and
+  avatar components.
+- `packages/landing/src/lib` — domain types, time formatting, and the `useChat`
+  state hook.
 - `docs/` — product and engineering specification.
 - `assets/` — canonical branding SVGs; `assets/svg-to-png.sh` and
   `assets/sync-assets.sh` regenerate PNG/ICO files and sync them into
@@ -22,8 +21,8 @@ Thanks for contributing to Open Chat — a clean-room, open-source team chat app
 
 - Keep the product static and client-side; do not add accounts, servers,
   analytics, telemetry, or client-side network fetching.
-- This is a **clean-room** implementation: never copy Slack code, copy,
-  icons, or trade dress. All UI must be original.
+- This is a **clean-room** implementation: never copy Slack code, copy, icons,
+  or trade dress. All UI must be original.
 - Keep domain logic in `src/lib`/`src/data`; components stay thin and
   presentational.
 - Preserve the keyboard-first composer (Enter sends, Shift+Enter newline).
@@ -44,7 +43,7 @@ pnpm build
 After a production build, validate the static export with:
 
 ```bash
-pnpm --filter @open-chat/landing e2e:screenshots
+pnpm --filter @open.chat/landing e2e:screenshots
 ```
 
 Regenerate branding with:

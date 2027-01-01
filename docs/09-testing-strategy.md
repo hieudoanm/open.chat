@@ -2,7 +2,7 @@
 
 ## Unit tests (Vitest + Testing Library)
 
-Located next to sources; run with `pnpm --filter @open-chat/landing test`.
+Located next to sources; run with `pnpm --filter @open.chat/landing test`.
 
 | Suite                                         | Covers                                                                                                                    |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -14,8 +14,8 @@ Located next to sources; run with `pnpm --filter @open-chat/landing test`.
 ## Coverage
 
 v8 provider, `all: true` over `src/**/*.{ts,tsx}`; thresholds **80%** for
-statements, branches, functions, and lines. Current baseline ≈ 98% stmts /
-83% branches.
+statements, branches, functions, and lines. Current baseline ≈ 98% stmts / 83%
+branches.
 
 ## Conventions
 
@@ -27,11 +27,11 @@ statements, branches, functions, and lines. Current baseline ≈ 98% stmts /
 
 ## E2E / smoke
 
-`pnpm --filter @open-chat/landing e2e:screenshots` runs
-`e2e/screenshots.mjs` (Playwright/Chromium) against the dev server and writes
-`screenshots/home.png`. There is no browser spec suite yet.
+`pnpm --filter @open.chat/landing e2e:screenshots` runs `e2e/screenshots.mjs`
+(Playwright/Chromium) against the dev server and writes `screenshots/home.png`.
+There is no browser spec suite yet.
 
 ## CI
 
-`.github/workflows/ci.yaml` runs typecheck → lint → test (with coverage) →
-build on every push/PR; failures block the Pages deploy.
+`.github/workflows/ci.yaml` runs typecheck → lint → test (with coverage) → build
+on every push/PR; failures block the Pages deploy.

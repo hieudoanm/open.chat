@@ -26,7 +26,7 @@ declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
 
-# @open-chat/tauri
+# @open.chat/tauri
 
 Self-hostable OpenChat product frontend. Next.js static export + Tailwind CSS
 v4 + daisyUI 5. Development server runs on port 3300. `src-tauri/` contains a

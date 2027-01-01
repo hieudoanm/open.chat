@@ -1,5 +1,5 @@
 {
-  "name": "@open-chat/tauri",
+  "name": "@open.chat/tauri",
   "version": "0.0.1",
   "private": true,
   "description": "OpenChat \u2014 a self-hosted Slack-style team messaging app",

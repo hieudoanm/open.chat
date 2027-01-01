@@ -1,6 +1,6 @@
 # packages/apps/cross — OpenChat desktop app
 
-`@open-chat/tauri` — the OpenChat product frontend packaged as a desktop app:
+`@open.chat/tauri` — the OpenChat product frontend packaged as a desktop app:
 Tauri 2 shell + Next.js 16 static export (`output: 'export'` → `out/`).
 Channels, direct messages, threads, reactions, pins and saved items over the
 self-hosted Rust backend (`cargo run -p chat -- serve` on `:8080`). See
